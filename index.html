@@ -4406,6 +4406,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       <button type="button" class="gemini-menu-item gemini-clear-item" id="geminiClearChat">
         <i class="fa-regular fa-trash-can"></i><span>Clear chat</span>
       </button>
+      <div class="gemini-history-heading">YOUR CHATS</div>
+      <div class="gemini-history-list" id="geminiHistoryList" aria-label="Saved conversations">
+        <div class="gemini-history-empty">Your conversations will appear here.</div>
+      </div>
     </aside>
     <div class="gemini-welcome" id="geminiWelcome">
       <video
@@ -4787,7 +4791,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
           if (byId("profileBadgeRole")) byId("profileBadgeRole").innerText = "VAULT VIEWER";
         }
         loadFirebaseMovements().then(() => loadVaultCategories());
+        loadGeminiHistory();
       } else {
+        geminiConversationId = null;
+        geminiConversationMessages = [];
+        geminiHistoryCache = [];
+        renderGeminiHistory();
         document.body.classList.remove("is-admin-active", "director-mode", "director-show-gemini");
         byId("geminiPanel")?.classList.remove("open");
         if (gate) gate.style.display = "flex";
@@ -5472,6 +5481,179 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const geminiDraggedImageFiles = new Map();
     let geminiDraggedImageSequence = 0;
     const GEMINI_MAX_FILE_BYTES = 15 * 1024 * 1024;
+    let geminiConversationId = null;
+    let geminiConversationMessages = [];
+    let geminiHistoryCache = [];
+    let geminiHistoryLoading = false;
+    const geminiHistoryList = byId("geminiHistoryList");
+
+    function renderGeminiHistory() {
+      if (!geminiHistoryList) return;
+      geminiHistoryList.replaceChildren();
+      if (!geminiHistoryCache.length) {
+        const empty = document.createElement("div");
+        empty.className = "gemini-history-empty";
+        empty.textContent = geminiHistoryLoading ? "Loading conversations..." : "No saved conversations yet.";
+        geminiHistoryList.appendChild(empty);
+        return;
+      }
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const startYesterday = startToday - 86400000;
+      const startWeek = startToday - 7 * 86400000;
+      const groups = [
+        { label: "Today", test: t => t >= startToday },
+        { label: "Yesterday", test: t => t >= startYesterday && t < startToday },
+        { label: "Previous 7 days", test: t => t >= startWeek && t < startYesterday },
+        { label: "Older", test: t => t < startWeek }
+      ];
+      groups.forEach(group => {
+        const entries = geminiHistoryCache.filter(item => group.test(Number(item.updatedAt || item.createdAt || 0)));
+        if (!entries.length) return;
+        const heading = document.createElement("div");
+        heading.className = "gemini-history-date";
+        heading.textContent = group.label;
+        geminiHistoryList.appendChild(heading);
+        entries.forEach(item => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "gemini-history-entry" + (item.id === geminiConversationId ? " active" : "");
+          button.title = item.title || "New chat";
+          const title = document.createElement("span");
+          title.className = "gemini-history-entry-title";
+          title.textContent = item.title || "New chat";
+          const preview = document.createElement("small");
+          preview.className = "gemini-history-entry-preview";
+          const last = (item.messages || []).slice(-1)[0];
+          preview.textContent = last?.text || "No messages yet";
+          button.append(title, preview);
+          button.addEventListener("click", () => openGeminiConversation(item.id));
+          geminiHistoryList.appendChild(button);
+        });
+      });
+    }
+
+    async function loadGeminiHistory() {
+      const user = auth?.currentUser;
+      if (!user || !db) {
+        geminiHistoryCache = [];
+        renderGeminiHistory();
+        return;
+      }
+      geminiHistoryLoading = true;
+      renderGeminiHistory();
+      try {
+        const snapshot = await getDocs(query(
+          collection(db, "gemini_conversations"),
+          where("uid", "==", user.uid)
+        ));
+        geminiHistoryCache = snapshot.docs.map(snap => {
+          const data = snap.data() || {};
+          return {
+            id: snap.id,
+            title: data.title || "New chat",
+            messages: Array.isArray(data.messages) ? data.messages.filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string") : [],
+            createdAt: Number(data.createdAt || 0),
+            updatedAt: Number(data.updatedAt || data.createdAt || 0)
+          };
+        }).sort((a,b) => b.updatedAt - a.updatedAt);
+      } catch (error) {
+        console.error("Could not load Gemini conversation history:", error);
+        geminiHistoryCache = [];
+      } finally {
+        geminiHistoryLoading = false;
+        renderGeminiHistory();
+      }
+    }
+
+    async function ensureGeminiConversation() {
+      if (geminiConversationId) return geminiConversationId;
+      const user = auth?.currentUser;
+      if (!user || !db) throw new Error("Please sign in to save chat history.");
+      const conversationRef = doc(collection(db, "gemini_conversations"));
+      geminiConversationId = conversationRef.id;
+      const now = Date.now();
+      await setDoc(conversationRef, {
+        uid: user.uid,
+        title: "New chat",
+        messages: [],
+        createdAt: now,
+        updatedAt: now
+      });
+      return geminiConversationId;
+    }
+
+    async function saveGeminiConversation() {
+      const user = auth?.currentUser;
+      if (!user || !db || !geminiConversationId) return;
+      const messages = geminiConversationMessages.map(m => ({ role: m.role, text: m.text }));
+      const firstUser = messages.find(m => m.role === "user");
+      const title = (firstUser?.text || "New chat").replace(/\\s+/g, " ").trim().slice(0, 64) || "New chat";
+      const now = Date.now();
+      try {
+        await setDoc(doc(db, "gemini_conversations", geminiConversationId), {
+          uid: user.uid,
+          title,
+          messages,
+          updatedAt: now
+        }, { merge: true });
+        const cached = geminiHistoryCache.find(item => item.id === geminiConversationId);
+        const next = { id: geminiConversationId, title, messages, createdAt: cached?.createdAt || now, updatedAt: now };
+        geminiHistoryCache = [next, ...geminiHistoryCache.filter(item => item.id !== geminiConversationId)]
+          .sort((a,b) => b.updatedAt - a.updatedAt);
+        renderGeminiHistory();
+      } catch (error) {
+        console.error("Could not save Gemini conversation:", error);
+      }
+    }
+
+    async function appendGeminiHistoryMessage(role, text) {
+      const cleanText = String(text || "").trim();
+      if (!cleanText || !["user", "assistant"].includes(role)) return;
+      await ensureGeminiConversation();
+      geminiConversationMessages.push({ role, text: cleanText });
+      await saveGeminiConversation();
+    }
+
+    async function openGeminiConversation(id) {
+      const item = geminiHistoryCache.find(entry => entry.id === id);
+      if (!item) return;
+      resetGeminiConversation();
+      geminiConversationId = item.id;
+      geminiConversationMessages = item.messages.map(m => ({ role: m.role, text: m.text }));
+      geminiConversationMessages.forEach(message => addGeminiMessage(message.text, message.role));
+      if (geminiWelcome) geminiWelcome.style.display = geminiConversationMessages.length ? "none" : "";
+      geminiIntroPlayedForChat = true;
+      if (geminiConversationMessages.length && window.cinemotionGeminiModel) {
+        const history = geminiConversationMessages.map(message => ({
+          role: message.role === "assistant" ? "model" : "user",
+          parts: [{ text: message.text }]
+        }));
+        geminiChatSession = window.cinemotionGeminiModel.startChat({ history });
+      }
+      closeGeminiMenu();
+      renderGeminiHistory();
+      geminiMessages?.scrollTo({ top: geminiMessages.scrollHeight, behavior: "auto" });
+      geminiInput?.focus();
+    }
+
+    async function clearCurrentGeminiConversation() {
+      const id = geminiConversationId;
+      if (!id) {
+        resetGeminiConversation();
+        return;
+      }
+      if (!window.confirm("Delete this conversation from your saved history? This cannot be undone.")) return;
+      try {
+        await deleteDoc(doc(db, "gemini_conversations", id));
+        geminiHistoryCache = geminiHistoryCache.filter(item => item.id !== id);
+        resetGeminiConversation();
+        renderGeminiHistory();
+      } catch (error) {
+        console.error("Could not delete Gemini conversation:", error);
+        addGeminiMessage("Could not delete this conversation. Please try again.", "assistant", true);
+      }
+    }
 
     function openGeminiPanel() {
       document.body.classList.add("director-mode");
@@ -5518,6 +5700,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         try { geminiIntroVideo.currentTime = 0; } catch (_) {}
       }
       if (geminiMessages) geminiMessages.replaceChildren();
+      geminiConversationId = null;
+      geminiConversationMessages = [];
       if (geminiWelcome) geminiWelcome.style.display = "";
       if (geminiInput) { geminiInput.value = ""; resizeGeminiComposer(); }
       clearGeminiAttachment();
@@ -5798,11 +5982,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         : prompt;
       const userMessageBubble = addGeminiMessage(userLabel, "user");
       addUserImagePreviews(userMessageBubble, attachedFiles);
+      await appendGeminiHistoryMessage("user", userLabel);
 
       if (!attachedFiles.length) {
         const instantReply = getInstantGreetingReply(prompt);
         if (instantReply) {
           addGeminiMessage(instantReply, "assistant");
+          await appendGeminiHistoryMessage("assistant", instantReply);
           return;
         }
       }
@@ -5827,7 +6013,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
       try {
         if (!geminiChatSession) {
-          geminiChatSession = window.cinemotionGeminiModel.startChat();
+          geminiChatSession = window.cinemotionGeminiModel.startChat({
+            history: geminiConversationMessages.map(message => ({
+              role: message.role === "assistant" ? "model" : "user",
+              parts: [{ text: message.text }]
+            }))
+          });
         }
 
         let messagePayload = prompt || (hasReferenceVideo ? "Reverse-engineer the attached reference video and create a recreation prompt." : "Analyze the attached image references and respond to my request without automatically generating a storyboard or prompt.");
@@ -6142,6 +6333,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         if (!pending) pending = addGeminiMessage("", "assistant");
         // Replace streamed display with the normalized final response so visible order is guaranteed.
         pending.textContent = finalText;
+        await appendGeminiHistoryMessage("assistant", finalText);
         const promptTextLower = finalText.toLowerCase();
         const responseLooksLikePrompt = promptTextLower.includes("ready-to-copy") || promptTextLower.includes("ready to copy") || promptTextLower.includes("cinematic prompt") || promptTextLower.includes("master prompt") || promptTextLower.includes("prompt:") || promptTextLower.includes("shot breakdown:") || /shot\s*\d+/i.test(finalText) || /timecode|shot size\s*&\s*angle|camera movement|lighting\s*&\s*atmosphere|transition\s*&\s*sound/i.test(finalText) || (userExplicitlyRequestedPrompt && finalText.length > 80);
         // CINEMOTION Cinematic Prompt Quality Checker: automatic local audit after prompt-like responses.
@@ -6407,11 +6599,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     geminiMenuToggle?.addEventListener("click", toggleGeminiMenu);
     geminiNewChat?.addEventListener("click", () => {
       resetGeminiConversation();
-      addGeminiMessage("New chat started. What would you like to create?", "assistant");
+      renderGeminiHistory();
     });
-    geminiClearChat?.addEventListener("click", () => {
-      resetGeminiConversation();
-    });
+    geminiClearChat?.addEventListener("click", clearCurrentGeminiConversation);
     // Restore an image already sent in chat by dragging its thumbnail back into the composer or a frame slot.
     async function getGeminiDroppedImages(event) {
       const transfer = event.dataTransfer;
@@ -7948,6 +8138,31 @@ grid?.addEventListener('click',e=>{const b=e.target.closest('[data-focus-tool]')
   #cinemotion-scroll-bee-canvas{display:none!important}
 }
 </style>
+ 
+<style id="gemini-text-history-sidebar">
+  #geminiPanel .gemini-menu-toggle{display:grid!important;flex:0 0 36px!important;position:relative!important;z-index:12!important}
+  #geminiPanel > .gemini-menu-drawer{
+    position:absolute!important;z-index:11!important;top:64px!important;left:0!important;right:auto!important;bottom:0!important;
+    width:min(320px,86vw)!important;height:calc(100% - 64px)!important;max-height:none!important;
+    padding:16px 12px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:4px!important;
+    overflow:hidden!important;visibility:hidden!important;transform:translateX(-102%)!important;
+    background:rgba(12,18,32,.985)!important;border:0!important;border-right:1px solid rgba(120,150,220,.2)!important;border-radius:0 0 14px 0!important;
+    box-shadow:16px 12px 36px rgba(0,0,0,.42)!important;transition:transform .22s ease,visibility .22s ease!important
+  }
+  #geminiPanel > .gemini-menu-drawer.open{visibility:visible!important;transform:translateX(0)!important}
+  #geminiPanel .gemini-menu-title{display:block!important;padding:4px 10px 12px!important}
+  #geminiPanel .gemini-menu-item{width:100%!important;min-height:42px!important;justify-content:flex-start!important;padding:11px 12px!important;font-size:13px!important}
+  #geminiPanel .gemini-history-heading{padding:18px 10px 8px;color:#8290a8;font-size:10px;font-weight:800;letter-spacing:.13em}
+  #geminiPanel .gemini-history-list{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:#39445b transparent}
+  #geminiPanel .gemini-history-empty{padding:12px 10px;color:#8290a8;font-size:12px;line-height:1.5}
+  #geminiPanel .gemini-history-date{padding:13px 10px 7px;color:#8491a8;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  #geminiPanel .gemini-history-entry{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;width:100%!important;min-width:0!important;padding:10px 11px!important;margin:2px 0!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:#e8edf7!important;text-align:left!important;cursor:pointer!important}
+  #geminiPanel .gemini-history-entry:hover,#geminiPanel .gemini-history-entry.active{background:rgba(118,137,190,.14)!important;border-color:rgba(133,157,224,.16)!important}
+  #geminiPanel .gemini-history-entry-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:650}
+  #geminiPanel .gemini-history-entry-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8794aa;font-size:10px;font-weight:400}
+  @media(max-width:700px){#geminiPanel > .gemini-menu-drawer{width:min(310px,88vw)!important}}
+</style>
+
 </body>
 </html>
 <style id="gemini-glow-final-override">
