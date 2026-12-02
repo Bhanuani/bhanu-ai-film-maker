@@ -5485,6 +5485,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     let geminiConversationMessages = [];
     let geminiHistoryCache = [];
     let geminiHistoryLoading = false;
+    let geminiHistoryError = "";
     const geminiHistoryList = byId("geminiHistoryList");
 
     function renderGeminiHistory() {
@@ -5493,8 +5494,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       if (!geminiHistoryCache.length) {
         const empty = document.createElement("div");
         empty.className = "gemini-history-empty";
-        empty.textContent = geminiHistoryLoading ? "Loading conversations..." : "No saved conversations yet.";
+        empty.textContent = geminiHistoryLoading
+          ? "Loading conversations..."
+          : geminiHistoryError
+            ? "History could not load: " + geminiHistoryError
+            : "No saved conversations yet.";
         geminiHistoryList.appendChild(empty);
+        if (geminiHistoryError && !geminiHistoryLoading) {
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.className = "gemini-menu-item";
+          retry.textContent = "Retry loading history";
+          retry.addEventListener("click", loadGeminiHistory);
+          geminiHistoryList.appendChild(retry);
+        }
         return;
       }
       const now = new Date();
@@ -5541,6 +5554,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         return;
       }
       geminiHistoryLoading = true;
+      geminiHistoryError = "";
       renderGeminiHistory();
       try {
         const snapshot = await getDocs(query(
@@ -5560,6 +5574,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       } catch (error) {
         console.error("Could not load Gemini conversation history:", error);
         geminiHistoryCache = [];
+        geminiHistoryError = error?.code
+          ? error.code + (error?.message ? ": " + error.message : "")
+          : (error?.message || "Unknown Firestore error");
       } finally {
         geminiHistoryLoading = false;
         renderGeminiHistory();
@@ -5571,7 +5588,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       const user = auth?.currentUser;
       if (!user || !db) throw new Error("Please sign in to save chat history.");
       const conversationRef = doc(collection(db, "gemini_conversations"));
-      geminiConversationId = conversationRef.id;
       const now = Date.now();
       await setDoc(conversationRef, {
         uid: user.uid,
@@ -5580,6 +5596,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         createdAt: now,
         updatedAt: now
       });
+      geminiConversationId = conversationRef.id;
       return geminiConversationId;
     }
 
@@ -5604,6 +5621,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         renderGeminiHistory();
       } catch (error) {
         console.error("Could not save Gemini conversation:", error);
+        geminiHistoryError = error?.code
+          ? error.code + (error?.message ? ": " + error.message : "")
+          : (error?.message || "Could not save conversation");
+        renderGeminiHistory();
       }
     }
 
