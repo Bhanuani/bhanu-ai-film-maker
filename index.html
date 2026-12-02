@@ -6014,7 +6014,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       try {
         if (!geminiChatSession) {
           geminiChatSession = window.cinemotionGeminiModel.startChat({
-            history: geminiConversationMessages.map(message => ({
+            // The latest user prompt is sent immediately below, so replay only earlier turns.
+            history: geminiConversationMessages.slice(0, -1).map(message => ({
               role: message.role === "assistant" ? "model" : "user",
               parts: [{ text: message.text }]
             }))
