@@ -5610,9 +5610,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     async function appendGeminiHistoryMessage(role, text) {
       const cleanText = String(text || "").trim();
       if (!cleanText || !["user", "assistant"].includes(role)) return;
-      await ensureGeminiConversation();
+      // Keep the live Gemini conversation working even if Firestore history is unavailable.
+      // A history write/rules/network error must never prevent the prompt reaching Gemini.
       geminiConversationMessages.push({ role, text: cleanText });
-      await saveGeminiConversation();
+      try {
+        await ensureGeminiConversation();
+        await saveGeminiConversation();
+      } catch (error) {
+        console.warn("Gemini history could not be saved; continuing the live chat:", error);
+      }
     }
 
     async function openGeminiConversation(id) {
