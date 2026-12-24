@@ -1,0 +1,191 @@
+/* ==========================================================================
+   CINEMOTION STUDIO — Independent Animation & Motion System
+   GPU-friendly (transform + opacity) scroll reveals, tactile bevel physics,
+   view-switch dissolve overlay, drawer slides, and reduced-motion guard.
+   ========================================================================== */
+
+/* 1. Scroll-triggered architectural reveals */
+.cm-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity var(--cm-dur-reveal) var(--cm-ease-arch),
+    transform var(--cm-dur-reveal) var(--cm-ease-arch);
+  transition-delay: var(--cm-reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.cm-reveal-left {
+  opacity: 0;
+  transform: translate3d(-14px, 0, 0);
+  transition:
+    opacity var(--cm-dur-panel) var(--cm-ease-out),
+    transform var(--cm-dur-panel) var(--cm-ease-arch);
+  transition-delay: var(--cm-reveal-delay, 0ms);
+}
+
+.cm-reveal-scale {
+  opacity: 0;
+  transform: scale(1.035);
+  transition:
+    opacity var(--cm-dur-hero) var(--cm-ease-arch),
+    transform var(--cm-dur-hero) var(--cm-ease-arch);
+  transition-delay: var(--cm-reveal-delay, 0ms);
+}
+
+.cm-reveal.is-visible,
+.cm-reveal-left.is-visible,
+.cm-reveal-scale.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+/* 2. Hero entrance keyframes */
+@keyframes cm-hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cm-hero-media-in {
+  from {
+    opacity: 0.72;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cm-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cm-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cm-drawer-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cm-drawer-in-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 3. View-switch flash overlay (adapted from architectural doorway transition) */
+.cm-view-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 2500000;
+  pointer-events: none;
+  background: radial-gradient(circle at center, #ffffff 0%, #eaf6ff 70%, #ffffff 100%);
+  opacity: 0;
+  transform: scale(0.92);
+  will-change: opacity, transform;
+}
+
+.cm-view-flash.is-entering {
+  opacity: 1;
+  transform: scale(1.06);
+  transition:
+    opacity var(--cm-dur-flash-in) var(--cm-ease-flash-in),
+    transform var(--cm-dur-flash-in) var(--cm-ease-flash-in);
+}
+
+.cm-view-flash.is-exiting {
+  opacity: 0;
+  transform: scale(1);
+  transition:
+    opacity var(--cm-dur-flash-out) var(--cm-ease-flash-out),
+    transform var(--cm-dur-flash-out) var(--cm-ease-flash-out);
+}
+
+/* 4. Reusable tactile bevel button physics */
+.cm-btn-bevel {
+  transition:
+    background-color var(--cm-dur-btn) var(--cm-ease-standard),
+    border-color var(--cm-dur-btn) var(--cm-ease-standard),
+    color var(--cm-dur-btn) var(--cm-ease-standard),
+    box-shadow var(--cm-dur-fast) var(--cm-ease-standard),
+    transform var(--cm-dur-press) var(--cm-ease-standard);
+}
+
+.cm-btn-bevel:hover {
+  transform: translateY(-1px);
+}
+
+.cm-btn-bevel:active {
+  transform: translateY(2px);
+}
+
+/* 5. Reusable card motion */
+.cm-card-motion {
+  transition:
+    transform var(--cm-dur-base) var(--cm-ease-arch),
+    border-color var(--cm-dur-base) var(--cm-ease-arch),
+    box-shadow var(--cm-dur-base) var(--cm-ease-arch);
+}
+
+.cm-card-motion:hover {
+  transform: translateY(-3px);
+}
+
+/* 6. Strict accessibility — respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  .cm-reveal,
+  .cm-reveal-left,
+  .cm-reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .cm-view-flash {
+    display: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

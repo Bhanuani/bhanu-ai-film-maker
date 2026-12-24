@@ -1,0 +1,1518 @@
+/* ==========================================================================
+   CINEMOTION STUDIO — Architectural Light Theme Layer
+   Applies extracted design tokens across every surface of AI Film Maker
+   while preserving original brand mark, copy, media frames, IDs, and logic.
+   Scoped under body.cm-theme-arch for clean maintainability.
+   ========================================================================== */
+
+/* ---------- 1. Base Canvas, Scrollbar & Selection ---------- */
+html {
+  background-color: var(--cm-bg-main) !important;
+  color: var(--cm-text-primary);
+  overflow-x: clip;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cm-color-primary) var(--cm-bg-secondary);
+}
+
+body.cm-theme-arch {
+  background-color: var(--cm-bg-main) !important;
+  background-image:
+    radial-gradient(ellipse 90% 45% at 50% -10%, rgba(135, 206, 235, 0.22), transparent 65%),
+    linear-gradient(180deg, #ffffff 0%, #f5fbff 42%, #eaf6ff 100%) !important;
+  color: var(--cm-text-primary) !important;
+  font-family: var(--cm-font-sans) !important;
+  overflow-x: clip;
+}
+
+body.cm-theme-arch::before {
+  display: none !important;
+}
+
+body.cm-theme-arch #siteBackgroundVideo {
+  opacity: 0.06 !important;
+  filter: saturate(0.6) brightness(1.15) !important;
+}
+
+body.cm-theme-arch ::selection {
+  background: rgba(135, 206, 235, 0.42);
+  color: var(--cm-color-primary);
+}
+
+body.cm-theme-arch :focus-visible {
+  outline: 2px solid var(--cm-color-primary);
+  outline-offset: 2px;
+}
+
+body.cm-theme-arch ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+body.cm-theme-arch ::-webkit-scrollbar-track {
+  background: var(--cm-bg-secondary);
+}
+
+body.cm-theme-arch ::-webkit-scrollbar-thumb {
+  background: var(--cm-border-light);
+  border-radius: var(--cm-radius-pill);
+}
+
+body.cm-theme-arch ::-webkit-scrollbar-thumb:hover {
+  background: var(--cm-color-primary);
+}
+
+/* ---------- 2. Public Landing Page (#cinemotionLanding) ---------- */
+body.cm-theme-arch #cinemotionLanding {
+  background: var(--cm-bg-main) !important;
+  color: var(--cm-text-primary) !important;
+  font-family: var(--cm-font-sans) !important;
+  scrollbar-color: var(--cm-color-primary) var(--cm-bg-secondary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-wrap {
+  width: min(1240px, calc(100% - 40px));
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-nav-shell {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 40 !important;
+  padding: 0 !important;
+  background: var(--cm-bg-header-hero) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(var(--cm-blur-xs)) !important;
+  -webkit-backdrop-filter: blur(var(--cm-blur-xs)) !important;
+  transition:
+    background-color var(--cm-dur-base) var(--cm-ease-arch),
+    border-color var(--cm-dur-base) var(--cm-ease-arch),
+    box-shadow var(--cm-dur-base) var(--cm-ease-arch),
+    backdrop-filter var(--cm-dur-base) var(--cm-ease-arch);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-nav-shell.cm-header-scrolled {
+  background: var(--cm-bg-glass-light) !important;
+  border-bottom: 1px solid var(--cm-border-light) !important;
+  box-shadow: var(--cm-shadow-header) !important;
+  backdrop-filter: blur(var(--cm-blur-md)) !important;
+  -webkit-backdrop-filter: blur(var(--cm-blur-md)) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-nav {
+  width: min(1240px, calc(100% - 32px));
+  min-height: 66px;
+  padding: 10px 4px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-brand {
+  color: var(--cm-text-inverse) !important;
+  transition: color var(--cm-dur-base) var(--cm-ease-arch);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-nav-shell.cm-header-scrolled .lp-brand {
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-brand strong {
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  letter-spacing: var(--cm-tracking-display);
+  font-size: 15px;
+  color: inherit !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-brand small {
+  font-family: var(--cm-font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: var(--cm-tracking-wide);
+  color: var(--cm-color-sky) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-nav-shell.cm-header-scrolled .lp-brand small {
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-links {
+  gap: 24px;
+  font-family: var(--cm-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: var(--cm-tracking-label);
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-nav-shell.cm-header-scrolled .lp-links {
+  color: var(--cm-text-secondary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-links a {
+  position: relative;
+  padding: 4px 0;
+  white-space: nowrap;
+  color: inherit !important;
+  transition: color var(--cm-dur-btn) var(--cm-ease-standard);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--cm-color-sky);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--cm-dur-base) var(--cm-ease-arch);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-nav-shell.cm-header-scrolled .lp-links a:hover {
+  color: var(--cm-color-primary);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-nav-shell.cm-header-scrolled .lp-links a::after {
+  background: var(--cm-color-primary);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-links a:hover::after {
+  transform: scaleX(1);
+}
+
+/* Tactile architectural CTAs */
+body.cm-theme-arch #cinemotionLanding .lp-cta {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+  border: 1px solid var(--cm-color-primary) !important;
+  border-bottom: 3px solid var(--cm-color-sky) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-label) !important;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 10px 18px !important;
+  min-height: 42px;
+  box-shadow: var(--cm-shadow-btn-primary) !important;
+  transition:
+    background-color var(--cm-dur-btn) var(--cm-ease-standard),
+    border-color var(--cm-dur-btn) var(--cm-ease-standard),
+    color var(--cm-dur-btn) var(--cm-ease-standard),
+    box-shadow var(--cm-dur-ui) var(--cm-ease-standard),
+    transform var(--cm-dur-press) var(--cm-ease-standard) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-cta:hover {
+  background: var(--cm-color-primary-hover) !important;
+  border-color: var(--cm-color-sky) !important;
+  box-shadow: var(--cm-shadow-btn-primary-hover) !important;
+  transform: translateY(-1px) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-cta:active {
+  transform: translateY(2px) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-cta-secondary {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: var(--cm-color-primary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-bottom: 3px solid var(--cm-color-primary) !important;
+  box-shadow: var(--cm-shadow-btn-secondary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-cta-secondary:hover {
+  background: var(--cm-bg-secondary) !important;
+  border-color: var(--cm-color-sky) !important;
+  border-bottom-color: var(--cm-color-primary) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+/* Mobile menu button & full-screen light architectural drawer */
+body.cm-theme-arch #cinemotionLanding .lp-menu-btn {
+  background: rgba(23, 43, 58, 0.42) !important;
+  border: 1px solid var(--cm-border-hero-glass) !important;
+  color: var(--cm-text-inverse) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  transition: background-color var(--cm-dur-fast), color var(--cm-dur-fast), border-color var(--cm-dur-fast);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-nav-shell.cm-header-scrolled .lp-menu-btn {
+  background: var(--cm-bg-secondary) !important;
+  border-color: var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mobile-menu {
+  z-index: 60 !important;
+  background: var(--cm-bg-glass-drawer) !important;
+  color: var(--cm-text-primary) !important;
+  backdrop-filter: blur(var(--cm-blur-xl)) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mobile-menu.open {
+  animation: cm-drawer-in-right var(--cm-dur-panel) var(--cm-ease-arch) both;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mobile-menu-head {
+  border-bottom: 1px solid var(--cm-border-light);
+  padding-bottom: 18px;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mobile-menu-head .lp-brand {
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mobile-menu-head .lp-brand small {
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-close-menu {
+  background: var(--cm-bg-secondary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-close-menu:hover {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+  border-color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mobile-menu-links {
+  border-top: 1px solid var(--cm-border-light);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mobile-menu-links a {
+  color: var(--cm-text-primary) !important;
+  border-bottom: 1px solid var(--cm-border-light) !important;
+  font-family: var(--cm-font-display) !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-display);
+  padding: 16px 0 !important;
+  transition: color var(--cm-dur-fast), transform var(--cm-dur-fast);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mobile-menu-links a:hover {
+  color: var(--cm-color-primary) !important;
+  transform: translateX(4px);
+}
+
+/* Landing Hero — dark cinema backdrop paired with light architectural UI */
+body.cm-theme-arch #cinemotionLanding .lp-hero {
+  background: var(--cm-media-surface) !important;
+  margin-top: 0 !important;
+  padding: 152px 0 88px !important;
+  min-height: 700px;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-hero::before {
+  opacity: 0.62 !important;
+  animation: cm-hero-media-in var(--cm-dur-hero) var(--cm-ease-arch) both;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-hero::after {
+  background: var(--cm-media-scrim) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-hero-content {
+  animation: cm-hero-copy-in var(--cm-dur-reveal) var(--cm-ease-arch) both;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-eyebrow {
+  font-family: var(--cm-font-mono) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-mono) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-eyebrow::before {
+  background: var(--cm-color-primary) !important;
+  width: 24px !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-hero .lp-eyebrow {
+  color: var(--cm-color-sky) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-hero .lp-eyebrow::before {
+  background: var(--cm-color-sky) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-hero h1 {
+  font-family: var(--cm-font-display) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.03em !important;
+  line-height: var(--cm-leading-tight) !important;
+  background: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-hero p {
+  color: var(--cm-text-inverse-muted) !important;
+  font-family: var(--cm-font-sans) !important;
+  font-size: 15px !important;
+  line-height: var(--cm-leading-relaxed) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-proof {
+  border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-proof strong {
+  font-family: var(--cm-font-display) !important;
+  color: #ffffff !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-proof span {
+  font-family: var(--cm-font-mono) !important;
+  color: var(--cm-color-sky) !important;
+  letter-spacing: var(--cm-tracking-label) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-scroll-note {
+  font-family: var(--cm-font-mono) !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  letter-spacing: var(--cm-tracking-wide) !important;
+}
+
+/* Landing light architectural bands & cards */
+body.cm-theme-arch #cinemotionLanding .lp-section {
+  background: var(--cm-bg-main);
+  border-bottom: 1px solid var(--cm-border-subtle);
+  padding: 76px 0 !important;
+}
+
+body.cm-theme-arch #cinemotionLanding #landingWorkflow {
+  background: var(--cm-bg-secondary);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-section h2 {
+  font-family: var(--cm-font-display) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--cm-tracking-tight) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-section-head p,
+body.cm-theme-arch #cinemotionLanding .lp-muted {
+  color: var(--cm-text-secondary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-card,
+body.cm-theme-arch #cinemotionLanding .lp-step {
+  background: var(--cm-bg-card-gradient) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-card) !important;
+  box-shadow: var(--cm-shadow-card) !important;
+  backdrop-filter: blur(var(--cm-blur-sm));
+  transition:
+    transform var(--cm-dur-base) var(--cm-ease-arch),
+    border-color var(--cm-dur-base) var(--cm-ease-arch),
+    box-shadow var(--cm-dur-base) var(--cm-ease-arch) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-card:hover,
+body.cm-theme-arch #cinemotionLanding .lp-step:hover {
+  transform: translateY(-4px) !important;
+  border-color: var(--cm-color-sky) !important;
+  box-shadow: var(--cm-shadow-card-hover) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-card-no,
+body.cm-theme-arch #cinemotionLanding .lp-step-no {
+  font-family: var(--cm-font-mono) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-mono) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-card-icon {
+  background: var(--cm-bg-secondary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-card h3,
+body.cm-theme-arch #cinemotionLanding .lp-step h3 {
+  font-family: var(--cm-font-display) !important;
+  color: var(--cm-text-primary) !important;
+  letter-spacing: -0.015em;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-card p,
+body.cm-theme-arch #cinemotionLanding .lp-step p {
+  color: var(--cm-text-secondary) !important;
+  font-size: 13px !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-tagline {
+  background: var(--cm-color-primary) !important;
+  border-top: 1px solid var(--cm-color-primary) !important;
+  border-bottom: 3px solid var(--cm-color-sky) !important;
+  padding: 86px 0 !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-tagline p {
+  font-family: var(--cm-font-display) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.03em !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-word {
+  color: rgba(255, 255, 255, 0.28) !important;
+  transition: color var(--cm-dur-media) var(--cm-ease-arch) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-word.on {
+  color: #ffffff !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-vault,
+body.cm-theme-arch #cinemotionLanding .lp-vault-copy {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-vault-visual {
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-media) !important;
+  box-shadow: var(--cm-shadow-media) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-vault-visual::before {
+  background: linear-gradient(180deg, rgba(10, 18, 32, 0.16) 0%, rgba(10, 18, 32, 0.72) 100%) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mini {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-card) !important;
+  backdrop-filter: blur(var(--cm-blur-sm));
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mini span {
+  font-family: var(--cm-font-mono) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-mini strong {
+  color: var(--cm-text-primary) !important;
+  font-family: var(--cm-font-display) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-checks li {
+  color: var(--cm-text-secondary) !important;
+  font-size: 13px !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-checks i {
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-faq details {
+  border-bottom: 1px solid var(--cm-border-light) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-faq summary {
+  color: var(--cm-text-primary) !important;
+  font-family: var(--cm-font-display) !important;
+  font-weight: 600 !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-faq summary::after {
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-faq details p {
+  color: var(--cm-text-secondary) !important;
+  font-size: 13px !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-final {
+  background: var(--cm-bg-secondary) !important;
+  border-top: 1px solid var(--cm-border-light) !important;
+  padding: 78px 0 !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-final p {
+  color: var(--cm-text-secondary) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-footer {
+  background: var(--cm-bg-main) !important;
+  border-top: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-secondary) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: var(--cm-tracking-label);
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-footer a {
+  color: var(--cm-color-primary) !important;
+  font-weight: 600;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity var(--cm-dur-reveal) var(--cm-ease-arch),
+    transform var(--cm-dur-reveal) var(--cm-ease-arch) !important;
+}
+
+body.cm-theme-arch #cinemotionLanding .lp-reveal.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ---------- 3. Main Studio Header ---------- */
+body.cm-theme-arch > header {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-bottom: 1px solid var(--cm-border-light) !important;
+  backdrop-filter: blur(var(--cm-blur-md)) !important;
+  box-shadow: 0 4px 18px -12px rgba(20, 54, 125, 0.14);
+  transition:
+    background-color var(--cm-dur-base) var(--cm-ease-arch),
+    border-color var(--cm-dur-base) var(--cm-ease-arch),
+    box-shadow var(--cm-dur-base) var(--cm-ease-arch);
+}
+
+body.cm-theme-arch > header.cm-header-scrolled {
+  background: var(--cm-bg-glass-light) !important;
+  border-bottom-color: var(--cm-border-light) !important;
+  box-shadow: var(--cm-shadow-header) !important;
+}
+
+body.cm-theme-arch .header-inner {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.cm-theme-arch #cinemotionAssistantOrb,
+body.cm-theme-arch #cinemotionAssistantOrb span {
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .brand-logo {
+  font-family: var(--cm-font-display) !important;
+  font-weight: 700 !important;
+  color: var(--cm-text-primary) !important;
+  letter-spacing: var(--cm-tracking-tight);
+}
+
+body.cm-theme-arch .brand-logo span:not(.studio-pill) {
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .brand-logo .studio-pill {
+  background: var(--cm-bg-secondary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-label);
+}
+
+body.cm-theme-arch .menu-btn {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  transition: all var(--cm-dur-btn) var(--cm-ease-standard);
+}
+
+body.cm-theme-arch .menu-btn:hover {
+  background: var(--cm-bg-secondary) !important;
+  border-color: var(--cm-color-sky) !important;
+}
+
+body.cm-theme-arch .search-box {
+  flex: 1 1 420px !important;
+  max-width: 520px !important;
+  min-width: 150px;
+}
+
+body.cm-theme-arch .search-box i {
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch .search-box input {
+  background: var(--cm-bg-secondary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-primary) !important;
+  border-radius: var(--cm-radius-pill) !important;
+  font-family: var(--cm-font-sans) !important;
+  font-size: 0.84rem !important;
+  padding: 0.65rem 1.1rem 0.65rem 2.55rem !important;
+  transition: border-color var(--cm-dur-fast), box-shadow var(--cm-dur-fast), background-color var(--cm-dur-fast);
+}
+
+body.cm-theme-arch .search-box input::placeholder {
+  color: var(--cm-text-secondary) !important;
+}
+
+body.cm-theme-arch .search-box input:focus {
+  background: var(--cm-bg-main) !important;
+  border-color: var(--cm-color-primary) !important;
+  box-shadow: 0 0 0 3px var(--cm-color-sky-soft) !important;
+}
+
+body.cm-theme-arch .add-btn,
+body.cm-theme-arch .submit-btn {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+  border: 1px solid var(--cm-color-primary) !important;
+  border-bottom: 3px solid var(--cm-color-sky) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-label);
+  text-transform: uppercase;
+  box-shadow: var(--cm-shadow-btn-primary) !important;
+  transition:
+    background-color var(--cm-dur-btn) var(--cm-ease-standard),
+    border-color var(--cm-dur-btn) var(--cm-ease-standard),
+    box-shadow var(--cm-dur-ui) var(--cm-ease-standard),
+    transform var(--cm-dur-press) var(--cm-ease-standard) !important;
+}
+
+body.cm-theme-arch .add-btn:hover,
+body.cm-theme-arch .submit-btn:hover {
+  background: var(--cm-color-primary-hover) !important;
+  border-color: var(--cm-color-sky) !important;
+  transform: translateY(-1px) !important;
+}
+
+body.cm-theme-arch .add-btn:active,
+body.cm-theme-arch .submit-btn:active {
+  transform: translateY(2px) !important;
+}
+
+body.cm-theme-arch .profile-pill {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-primary) !important;
+  box-shadow: var(--cm-shadow-btn-secondary);
+}
+
+body.cm-theme-arch .profile-pill .avatar,
+body.cm-theme-arch .profile-avatar-large {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+}
+
+body.cm-theme-arch .profile-dropdown {
+  background: var(--cm-bg-glass-light) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-md) !important;
+  box-shadow: var(--cm-shadow-arch) !important;
+  backdrop-filter: blur(var(--cm-blur-md)) !important;
+}
+
+body.cm-theme-arch .profile-dropdown.show {
+  animation: cm-dropdown-in var(--cm-dur-fast) var(--cm-ease-arch) both;
+}
+
+body.cm-theme-arch .profile-info h4 {
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .profile-info p {
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch .logout-btn-dropdown {
+  background: var(--cm-color-danger-bg) !important;
+  border: 1px solid var(--cm-color-danger-border) !important;
+  color: var(--cm-color-danger) !important;
+}
+
+body.cm-theme-arch .gemini-launcher {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+  box-shadow: var(--cm-shadow-btn-secondary) !important;
+}
+
+body.cm-theme-arch .gemini-launcher:hover {
+  background: var(--cm-bg-secondary) !important;
+  border-color: var(--cm-color-sky) !important;
+}
+
+/* ---------- 4. Studio Hero Banner & Category Bar ---------- */
+body.cm-theme-arch .vault-container {
+  max-width: var(--cm-container-main);
+  margin: 0 auto;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper {
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-media) !important;
+  box-shadow: var(--cm-shadow-media) !important;
+  background: var(--cm-media-surface) !important;
+  overflow: hidden;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-eyebrow {
+  font-family: var(--cm-font-mono) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-mono) !important;
+  color: var(--cm-color-sky) !important;
+  background: rgba(7, 16, 32, 0.56) !important;
+  border: 1px solid rgba(135, 206, 235, 0.35) !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-eyebrow::before {
+  background: var(--cm-color-sky) !important;
+  box-shadow: var(--cm-glow-sky);
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-title {
+  font-family: var(--cm-font-display) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.03em !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.38);
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-title span {
+  color: var(--cm-color-sky) !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-description {
+  font-family: var(--cm-font-sans) !important;
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-start-btn {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+  border: 1px solid var(--cm-color-primary) !important;
+  border-bottom: 3px solid var(--cm-color-sky) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-label) !important;
+  text-transform: uppercase;
+  box-shadow: var(--cm-shadow-btn-primary) !important;
+  transition:
+    background-color var(--cm-dur-btn) var(--cm-ease-standard),
+    border-color var(--cm-dur-btn) var(--cm-ease-standard),
+    transform var(--cm-dur-press) var(--cm-ease-standard) !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-start-btn:hover {
+  background: var(--cm-color-primary-hover) !important;
+  border-color: var(--cm-color-sky) !important;
+  transform: translateY(-1px) !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-start-btn:active {
+  transform: translateY(2px) !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-secondary-btn {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: var(--cm-color-primary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-bottom: 3px solid var(--cm-color-primary) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-label) !important;
+  text-transform: uppercase;
+  box-shadow: var(--cm-shadow-btn-secondary) !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-secondary-btn:hover {
+  background: var(--cm-bg-secondary) !important;
+  border-color: var(--cm-color-sky) !important;
+  border-bottom-color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-feature-row {
+  font-family: var(--cm-font-mono) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+
+body.cm-theme-arch .hero-banner-wrapper .hero-feature-row i {
+  color: var(--cm-color-sky) !important;
+}
+
+body.cm-theme-arch .director-library-head {
+  background: var(--cm-bg-card-gradient) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-card) !important;
+  box-shadow: var(--cm-shadow-card) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .director-library-head h2,
+body.cm-theme-arch .director-library-head strong {
+  font-family: var(--cm-font-display) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .director-library-head p,
+body.cm-theme-arch .director-library-head small {
+  color: var(--cm-text-secondary) !important;
+}
+
+body.cm-theme-arch .cat-tab {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-secondary) !important;
+  border-radius: var(--cm-radius-pill) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 12px -6px rgba(20, 54, 125, 0.12);
+  transition:
+    background-color var(--cm-dur-btn) var(--cm-ease-standard),
+    border-color var(--cm-dur-btn) var(--cm-ease-standard),
+    color var(--cm-dur-btn) var(--cm-ease-standard),
+    box-shadow var(--cm-dur-btn) var(--cm-ease-standard),
+    transform var(--cm-dur-press) var(--cm-ease-standard) !important;
+}
+
+body.cm-theme-arch .cat-tab:hover {
+  background: var(--cm-bg-secondary) !important;
+  border-color: var(--cm-color-sky) !important;
+  color: var(--cm-color-primary) !important;
+  transform: translateY(-1px);
+}
+
+body.cm-theme-arch .cat-tab.active {
+  background: var(--cm-color-primary) !important;
+  border-color: var(--cm-color-sky) !important;
+  color: var(--cm-text-inverse) !important;
+  box-shadow: var(--cm-shadow-btn-primary) !important;
+}
+
+body.cm-theme-arch .cat-tab span.count {
+  background: var(--cm-bg-secondary) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch .cat-tab.active span.count {
+  background: rgba(135, 206, 235, 0.25) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- 5. Prompt Vault Cards ---------- */
+body.cm-theme-arch .movements-grid {
+  gap: var(--cm-space-5);
+}
+
+body.cm-theme-arch .movement-card {
+  background: var(--cm-bg-card-gradient) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-card) !important;
+  box-shadow: var(--cm-shadow-card) !important;
+  transform-style: flat !important;
+  transition:
+    transform var(--cm-dur-base) var(--cm-ease-arch),
+    border-color var(--cm-dur-base) var(--cm-ease-arch),
+    box-shadow var(--cm-dur-base) var(--cm-ease-arch) !important;
+}
+
+body.cm-theme-arch .movement-card:hover {
+  border-color: var(--cm-color-sky) !important;
+  box-shadow: var(--cm-shadow-card-hover) !important;
+  transform: translateY(-3px) !important;
+}
+
+body.cm-theme-arch .movement-card .card-video-box {
+  background: var(--cm-media-surface) !important;
+  border-bottom: 1px solid var(--cm-border-light) !important;
+  overflow: hidden;
+}
+
+body.cm-theme-arch .movement-card .card-video-box video,
+body.cm-theme-arch .movement-card .card-video-box img {
+  transition: transform var(--cm-dur-media) var(--cm-ease-out);
+}
+
+body.cm-theme-arch .movement-card:hover .card-video-box video,
+body.cm-theme-arch .movement-card:hover .card-video-box img {
+  transform: scale(1.03);
+}
+
+body.cm-theme-arch .movement-card .tag-badge {
+  background: var(--cm-bg-secondary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 9.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--cm-tracking-label);
+  text-transform: uppercase;
+}
+
+body.cm-theme-arch .movement-card .card-details h3 {
+  font-family: var(--cm-font-display) !important;
+  font-weight: 600 !important;
+  color: var(--cm-text-primary) !important;
+  letter-spacing: -0.015em;
+}
+
+body.cm-theme-arch .movement-card .prompt-wrapper {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-sm) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+body.cm-theme-arch .movement-card .prompt-box {
+  color: var(--cm-text-secondary) !important;
+  font-family: var(--cm-font-sans) !important;
+  line-height: var(--cm-leading-body) !important;
+}
+
+body.cm-theme-arch .movement-card .prompt-drag-handle,
+body.cm-theme-arch .movement-card .meta-action-btn {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch .movement-card .meta-action-btn.del-btn {
+  color: var(--cm-color-danger) !important;
+  border-color: var(--cm-color-danger-border) !important;
+  background: var(--cm-color-danger-bg) !important;
+}
+
+/* Card action buttons with tactile bevel physics */
+body.cm-theme-arch .copy-btn,
+body.cm-theme-arch .lightbox-dl-btn {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+  border: 1px solid var(--cm-color-primary) !important;
+  border-bottom: 3px solid var(--cm-color-sky) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em;
+  box-shadow: var(--cm-shadow-btn-primary) !important;
+  transition:
+    background-color var(--cm-dur-btn) var(--cm-ease-standard),
+    border-color var(--cm-dur-btn) var(--cm-ease-standard),
+    transform var(--cm-dur-press) var(--cm-ease-standard) !important;
+}
+
+body.cm-theme-arch .copy-btn:hover,
+body.cm-theme-arch .lightbox-dl-btn:hover {
+  background: var(--cm-color-primary-hover) !important;
+  border-color: var(--cm-color-sky) !important;
+}
+
+body.cm-theme-arch .copy-btn:active,
+body.cm-theme-arch .lightbox-dl-btn:active {
+  transform: translateY(2px) !important;
+}
+
+body.cm-theme-arch .prompt-send-actions {
+  align-items: stretch;
+  gap: 8px;
+}
+
+body.cm-theme-arch .send-gemini-card-btn,
+body.cm-theme-arch .send-chatgpt-card-btn,
+body.cm-theme-arch .use-gemini-btn,
+body.cm-theme-arch .send-flow-card-btn {
+  background: var(--cm-bg-main) !important;
+  color: var(--cm-color-primary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-bottom: 2px solid var(--cm-color-primary) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.05em;
+  box-shadow: var(--cm-shadow-btn-secondary) !important;
+  transition:
+    background-color var(--cm-dur-btn) var(--cm-ease-standard),
+    border-color var(--cm-dur-btn) var(--cm-ease-standard),
+    color var(--cm-dur-btn) var(--cm-ease-standard),
+    transform var(--cm-dur-press) var(--cm-ease-standard) !important;
+}
+
+body.cm-theme-arch .send-gemini-card-btn,
+body.cm-theme-arch .send-chatgpt-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  min-height: 36px;
+  padding: 8px 6px !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+body.cm-theme-arch .send-gemini-card-btn:hover,
+body.cm-theme-arch .send-chatgpt-card-btn:hover,
+body.cm-theme-arch .use-gemini-btn:hover,
+body.cm-theme-arch .send-flow-card-btn:hover {
+  background: var(--cm-bg-secondary) !important;
+  border-color: var(--cm-color-sky) !important;
+  border-bottom-color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch .send-gemini-card-btn:active,
+body.cm-theme-arch .send-chatgpt-card-btn:active,
+body.cm-theme-arch .use-gemini-btn:active,
+body.cm-theme-arch .send-flow-card-btn:active {
+  transform: translateY(1.5px) !important;
+}
+
+/* ---------- 6. Sidebar, Auth Gate & Modals ---------- */
+body.cm-theme-arch .sidebar-overlay {
+  background: rgba(23, 43, 58, 0.36) !important;
+  backdrop-filter: blur(var(--cm-blur-sm));
+}
+
+body.cm-theme-arch .sidebar-drawer {
+  background: var(--cm-bg-glass-drawer) !important;
+  border-right: 1px solid var(--cm-border-light) !important;
+  box-shadow: var(--cm-shadow-drawer-left) !important;
+  color: var(--cm-text-primary) !important;
+  transition: transform var(--cm-dur-panel) var(--cm-ease-arch) !important;
+}
+
+body.cm-theme-arch .sidebar-header {
+  border-bottom: 1px solid var(--cm-border-light) !important;
+}
+
+body.cm-theme-arch .sidebar-item {
+  color: var(--cm-text-primary) !important;
+  border: 1px solid transparent;
+  border-radius: var(--cm-radius-sm) !important;
+  transition: background-color var(--cm-dur-fast), border-color var(--cm-dur-fast), color var(--cm-dur-fast);
+}
+
+body.cm-theme-arch .sidebar-item:hover {
+  background: var(--cm-bg-secondary) !important;
+  border-color: var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch .auth-gate-modal,
+body.cm-theme-arch .modal-overlay {
+  background: rgba(23, 43, 58, 0.48) !important;
+  backdrop-filter: blur(var(--cm-blur-md)) !important;
+}
+
+body.cm-theme-arch .auth-card,
+body.cm-theme-arch .modal-box {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-md) !important;
+  color: var(--cm-text-primary) !important;
+  box-shadow: var(--cm-shadow-modal) !important;
+  animation: cm-modal-in var(--cm-dur-base) var(--cm-ease-arch) both;
+}
+
+body.cm-theme-arch .auth-card h2,
+body.cm-theme-arch .modal-header h3 {
+  font-family: var(--cm-font-display) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch .auth-card p,
+body.cm-theme-arch .auth-card label,
+body.cm-theme-arch .modal-box label {
+  color: var(--cm-text-secondary) !important;
+}
+
+body.cm-theme-arch .auth-card input,
+body.cm-theme-arch .modal-box input,
+body.cm-theme-arch .modal-box textarea,
+body.cm-theme-arch .modal-box select {
+  background: var(--cm-bg-secondary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-primary) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+}
+
+body.cm-theme-arch .auth-card input:focus,
+body.cm-theme-arch .modal-box input:focus,
+body.cm-theme-arch .modal-box textarea:focus,
+body.cm-theme-arch .modal-box select:focus {
+  background: var(--cm-bg-main) !important;
+  border-color: var(--cm-color-primary) !important;
+  box-shadow: 0 0 0 3px var(--cm-color-sky-soft) !important;
+}
+
+body.cm-theme-arch .close-btn {
+  background: var(--cm-bg-secondary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+}
+
+body.cm-theme-arch .close-btn:hover {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+}
+
+/* Lightbox retains dark cinema stage with architectural outer frame */
+body.cm-theme-arch #mediaLightbox .lightbox-box {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-md) !important;
+  box-shadow: var(--cm-shadow-modal) !important;
+  color: var(--cm-text-primary) !important;
+  animation: cm-modal-in var(--cm-dur-base) var(--cm-ease-arch) both;
+}
+
+body.cm-theme-arch #mediaLightbox .lightbox-header,
+body.cm-theme-arch #mediaLightbox .lightbox-footer {
+  background: var(--cm-bg-main) !important;
+  border-color: var(--cm-border-light) !important;
+}
+
+body.cm-theme-arch #mediaLightbox .lightbox-stage {
+  background: var(--cm-media-surface) !important;
+}
+
+body.cm-theme-arch #mediaLightbox .lightbox-prompt {
+  color: var(--cm-text-secondary) !important;
+}
+
+/* ---------- 7. Gemini AI Assistant Panel & History Sidebar ---------- */
+body.cm-theme-arch .gemini-panel {
+  background: var(--cm-bg-main) !important;
+  border-left: 1px solid var(--cm-border-light) !important;
+  box-shadow: var(--cm-shadow-drawer) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .gemini-panel-head {
+  background: var(--cm-bg-glass-light) !important;
+  border-bottom: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .gemini-panel-head strong {
+  font-family: var(--cm-font-display) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .gemini-panel-head small {
+  font-family: var(--cm-font-mono) !important;
+  color: var(--cm-text-secondary) !important;
+}
+
+body.cm-theme-arch .gemini-menu-toggle,
+body.cm-theme-arch .gemini-close {
+  background: var(--cm-bg-secondary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+}
+
+body.cm-theme-arch .gemini-director-suite-btn {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+  border: 1px solid var(--cm-color-primary) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  font-family: var(--cm-font-mono) !important;
+}
+
+body.cm-theme-arch .gemini-menu-drawer {
+  background: var(--cm-bg-glass-drawer) !important;
+  border-right: 1px solid var(--cm-border-light) !important;
+  box-shadow: var(--cm-shadow-drawer-left) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .gemini-menu-title,
+body.cm-theme-arch .gemini-history-heading,
+body.cm-theme-arch .gemini-history-date {
+  font-family: var(--cm-font-mono) !important;
+  color: var(--cm-color-primary) !important;
+  letter-spacing: var(--cm-tracking-label);
+}
+
+body.cm-theme-arch .gemini-menu-item,
+body.cm-theme-arch .gemini-history-entry {
+  background: transparent !important;
+  color: var(--cm-text-primary) !important;
+  border: 1px solid transparent !important;
+}
+
+body.cm-theme-arch .gemini-menu-item:hover,
+body.cm-theme-arch .gemini-history-entry:hover,
+body.cm-theme-arch .gemini-history-entry.active {
+  background: var(--cm-bg-secondary) !important;
+  border-color: var(--cm-border-light) !important;
+  color: var(--cm-color-primary) !important;
+}
+
+body.cm-theme-arch .gemini-history-empty,
+body.cm-theme-arch .gemini-history-entry-preview {
+  color: var(--cm-text-secondary) !important;
+}
+
+body.cm-theme-arch .gemini-messages {
+  background: linear-gradient(180deg, #f8fcff 0%, #ffffff 100%) !important;
+}
+
+body.cm-theme-arch .gemini-message.assistant {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-primary) !important;
+  box-shadow: var(--cm-shadow-card) !important;
+}
+
+body.cm-theme-arch .gemini-message.user {
+  background: var(--cm-color-primary) !important;
+  border: 1px solid var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+  box-shadow: var(--cm-shadow-btn-primary) !important;
+}
+
+body.cm-theme-arch .gemini-composer,
+body.cm-theme-arch #geminiPanel #geminiForm {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  box-shadow: var(--cm-shadow-card) !important;
+}
+
+body.cm-theme-arch #geminiPanel #geminiInput {
+  color: var(--cm-text-primary) !important;
+  background: transparent !important;
+}
+
+body.cm-theme-arch #geminiPanel #geminiInput::placeholder {
+  color: var(--cm-text-secondary) !important;
+}
+
+body.cm-theme-arch .vfx-chip {
+  background: var(--cm-bg-secondary) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .vfx-chip.primary {
+  background: var(--cm-color-primary) !important;
+  border-color: var(--cm-color-sky) !important;
+  color: var(--cm-text-inverse) !important;
+}
+
+/* ---------- 8. Toast, Empty, Loading & Error States ---------- */
+body.cm-theme-arch #toast {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+  border: 1px solid var(--cm-color-sky) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+  font-family: var(--cm-font-mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.08em;
+  box-shadow: var(--cm-shadow-btn-primary) !important;
+}
+
+body.cm-theme-arch .local-explorer-empty,
+body.cm-theme-arch .empty-state {
+  color: var(--cm-text-secondary) !important;
+  background: var(--cm-bg-secondary) !important;
+  border: 1px dashed var(--cm-border-titanium) !important;
+  border-radius: var(--cm-radius-card) !important;
+}
+
+/* ---------- 9. Assistant Workspace & Local File Explorer ---------- */
+body.cm-theme-arch #localExplorerOverlay {
+  background: rgba(234, 246, 255, 0.96) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .cinemotion-assistant-workspace {
+  background: linear-gradient(180deg, #ffffff 0%, #eaf6ff 100%) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .cinemotion-assistant-topbar {
+  background: var(--cm-bg-glass-light) !important;
+  border-bottom: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .cinemotion-assistant-screen-card,
+body.cm-theme-arch .cinemotion-assistant-voice-card,
+body.cm-theme-arch .cinemotion-assistant-command-card {
+  background: var(--cm-bg-card-gradient) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  border-radius: var(--cm-radius-card) !important;
+  box-shadow: var(--cm-shadow-card) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .cinemotion-assistant-voice-card select,
+body.cm-theme-arch .cinemotion-assistant-command-card textarea {
+  background: var(--cm-bg-main) !important;
+  border: 1px solid var(--cm-border-light) !important;
+  color: var(--cm-text-primary) !important;
+}
+
+body.cm-theme-arch .cinemotion-send-gemini {
+  background: var(--cm-color-primary) !important;
+  color: var(--cm-text-inverse) !important;
+  border-bottom: 3px solid var(--cm-color-sky) !important;
+  border-radius: var(--cm-radius-sharp) !important;
+}
+
+body.cm-theme-arch .cinemotion-assistant-eyebrow {
+  font-family: var(--cm-font-mono) !important;
+  color: var(--cm-color-primary) !important;
+  letter-spacing: var(--cm-tracking-mono);
+}
+
+/* ---------- 10. Responsive Hardening (360px / 390px / Tablet / Desktop) ---------- */
+@media (max-width: 920px) {
+  body.cm-theme-arch #cinemotionLanding .lp-links {
+    display: none !important;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-menu-btn {
+    display: grid !important;
+    place-items: center;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-nav > .lp-cta {
+    margin-left: auto;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-wrap {
+    width: calc(100% - 32px);
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-section {
+    padding: 60px 0 !important;
+  }
+  body.cm-theme-arch .header-inner {
+    flex-wrap: wrap;
+    row-gap: 0.6rem;
+    padding: 0.65rem 0;
+  }
+  body.cm-theme-arch .search-box {
+    max-width: 340px !important;
+  }
+  body.cm-theme-arch .search-box input {
+    font-size: 0.78rem !important;
+  }
+}
+
+/* Smoothly fade the decorative bee while reading FAQ rows */
+#cinemotion-scroll-bee-canvas.is-faq-obscured {
+  opacity: 0 !important;
+  transition: opacity 0.35s var(--cm-ease-arch);
+}
+
+@media (max-width: 520px) {
+  body.cm-theme-arch #cinemotionLanding .lp-wrap {
+    width: calc(100% - 24px);
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-nav {
+    width: calc(100% - 20px);
+    min-height: 58px;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-hero {
+    min-height: 600px;
+    padding: 124px 0 60px !important;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-hero h1 {
+    font-size: clamp(32px, 9.2vw, 44px) !important;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-section h2 {
+    font-size: clamp(26px, 7.2vw, 34px) !important;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-tagline p {
+    font-size: clamp(24px, 6.8vw, 34px) !important;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-cta {
+    padding: 9px 12px !important;
+    font-size: 10px !important;
+    letter-spacing: 0.08em !important;
+  }
+}
+
+@media (max-width: 390px) {
+  body.cm-theme-arch #cinemotionLanding .lp-wrap {
+    width: calc(100% - 20px);
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-brand strong {
+    font-size: 12px !important;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-brand small {
+    font-size: 7.5px !important;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-nav > .lp-cta {
+    padding: 8px 10px !important;
+    min-height: 36px;
+    font-size: 9.5px !important;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-actions .lp-cta {
+    width: 100%;
+  }
+  body.cm-theme-arch .header-inner {
+    width: calc(100% - 20px);
+    gap: 0.5rem;
+  }
+}
+
+/* Match specificity for reduced motion so reveals are always immediately visible */
+@media (prefers-reduced-motion: reduce) {
+  body.cm-theme-arch #cinemotionLanding .lp-reveal,
+  body.cm-theme-arch #cinemotionLanding .lp-reveal.visible,
+  body.cm-theme-arch .cm-reveal,
+  body.cm-theme-arch .cm-reveal-left,
+  body.cm-theme-arch .cm-reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  body.cm-theme-arch #cinemotionLanding .lp-hero::before,
+  body.cm-theme-arch #cinemotionLanding .lp-hero-content,
+  body.cm-theme-arch .auth-card,
+  body.cm-theme-arch .modal-box {
+    animation: none !important;
+  }
+}

@@ -1,11 +1,11 @@
-const FLOW_URL = "https://flow.google/";
-const FLOW_URL_PATTERNS = ["https://flow.google/*", "https://labs.google/fx/tools/flow/*", "https://labs.google/fx/tools/flow"];
+const FLOW_URL = "https://flow.google.com/";
+const FLOW_URL_PATTERNS = ["https://flow.google.com/*", "https://flow.google/*", "https://labs.google/fx/tools/flow/*", "https://labs.google/fx/tools/flow"];
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function getOrOpenFlowTab() {
   const tabs = await chrome.tabs.query({url: FLOW_URL_PATTERNS});
   if (tabs.length) {
-    const tab = tabs.find(t => t.url && (t.url.startsWith("https://flow.google/") || t.url.startsWith("https://labs.google/fx/tools/flow"))) || tabs[0];
+    const tab = tabs.find(t => t.url && (t.url.startsWith("https://flow.google.com/") || t.url.startsWith("https://flow.google/") || t.url.startsWith("https://labs.google/fx/tools/flow"))) || tabs[0];
     if (tab.id) await chrome.tabs.update(tab.id, {active:true});
     return tab;
   }

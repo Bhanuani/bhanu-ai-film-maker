@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#040711">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="assets/cinemotion/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/cinemotion/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/cinemotion/favicon-16.png">
@@ -13,7 +13,7 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <!-- EmailJS Library for Notifications -->
@@ -1886,8 +1886,11 @@ body::after{
   }
 }
 </script>
+  <link rel="stylesheet" href="src/styles/design-tokens.css">
+  <link rel="stylesheet" href="src/styles/animations.css">
+  <link rel="stylesheet" href="src/styles/theme.css">
 </head>
-<body>
+<body class="cm-theme-arch">
 
 
   <!-- CINEMOTION PUBLIC LANDING PAGE. Existing app remains below, unchanged. -->
@@ -2184,6 +2187,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const lerp=(a,b,t)=>a+(b-a)*t;
     const smooth=t=>t*t*(3-2*t);
+    const getResponsiveBeeLayout=(w)=>{
+      // Preserve desktop behavior verbatim at >= 1024px.
+      if(w>=1024) return { isCompact:false, scale:0.72, breathe:0.018, safeNX:0.48, safeNY:0.10 };
+      // Tablet (768px–1023px): smaller bee centered in the clear gap above the eyebrow.
+      if(w>=768) return { isCompact:true, scale:0.28, breathe:0.008, safeNX:0.56, safeNY:0.755 };
+      // Mobile (< 768px, incl. 360px & 390px): compact bee centered in the clear gap
+      // between the fixed navbar and the hero eyebrow so it never touches nav, text, or CTAs.
+      return { isCompact:true, scale:0.20, breathe:0.006, safeNX:0.54, safeNY:0.765 };
+    };
     const anchors=[landing,...['landingCapabilities','landingWorkflow','landingVault','landingFaq'].map(id=>document.getElementById(id)),landing.querySelector('.lp-final')].filter(Boolean);
     const path=[
       {x:.48,y:.10,rot:-.08},
@@ -2241,6 +2253,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
     let animationFrameId=0;
     let lastRenderTime=0;
+    let beeInitialized=false;
     let landingIsVisible=true;
     let beePageActive=!document.hidden;
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2252,6 +2265,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       }
     },{threshold:0.01});
     visibilityObserver.observe(landing);
+    const faqSection = document.getElementById('landingFaq');
+    if (faqSection && 'IntersectionObserver' in window) {
+      const faqBeeObserver = new IntersectionObserver(entries => {
+        const faqVisible = entries.some(entry => entry.isIntersecting);
+        canvas.classList.toggle('is-faq-obscured', faqVisible);
+      }, { threshold: 0.12, rootMargin: '-48px 0px -32px 0px' });
+      faqBeeObserver.observe(faqSection);
+    }
     function updateBeePageVisibility(){
       beePageActive=!document.hidden;
       if(!beePageActive && animationFrameId){
@@ -2286,15 +2307,27 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       const nx=lerp(a.x,b.x,t),ny=lerp(a.y,b.y,t);
       const halfH=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z;
       const halfW=halfH*camera.aspect;
+      const layout=getResponsiveBeeLayout(window.innerWidth);
       const scrollX=nx*halfW;
       const scrollY=ny*halfH+Math.sin(elapsed*2.3)*.055;
-      const targetX=cursorSeen ? cursorNX*halfW : scrollX;
-      const targetY=cursorSeen ? cursorNY*halfH : scrollY;
-      const follow=1-Math.exp(-5.5*dt);
-      bee.position.x=THREE.MathUtils.lerp(bee.position.x,targetX,follow);
-      bee.position.y=THREE.MathUtils.lerp(bee.position.y,targetY,follow);
-      bee.position.z=0;
-      bee.scale.setScalar(.72+Math.sin(elapsed*1.6)*.018);
+      const safeX=layout.safeNX*halfW;
+      const safeY=layout.safeNY*halfH+Math.sin(elapsed*2.1)*.025;
+      const targetX=layout.isCompact
+        ? safeX
+        : (cursorSeen ? cursorNX*halfW : scrollX);
+      const targetY=layout.isCompact
+        ? safeY
+        : (cursorSeen ? cursorNY*halfH : scrollY);
+      if(!beeInitialized){
+        bee.position.set(targetX,targetY,0);
+        beeInitialized=true;
+      }else{
+        const follow=1-Math.exp(-5.5*dt);
+        bee.position.x=THREE.MathUtils.lerp(bee.position.x,targetX,follow);
+        bee.position.y=THREE.MathUtils.lerp(bee.position.y,targetY,follow);
+        bee.position.z=0;
+      }
+      bee.scale.setScalar(layout.scale+Math.sin(elapsed*1.6)*layout.breathe);
       bee.rotation.z=lerp(a.rot,b.rot,t)+Math.sin(elapsed*1.4)*.035;
       bee.rotation.y=Math.sin(elapsed*.85)*.20;
       bee.rotation.x=Math.cos(elapsed*1.1)*.08;
@@ -3060,98 +3093,327 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
           .map(entry => entry.item);
       }
 
-      grid.innerHTML = list.map((item, index) => {
-        return `
-        <div class="movement-card ${index < 2 ? 'beam-card' : ''}" id="card_${item.id}" data-prompt-id="${item.id}" data-category="${String(item.category || 'Uncategorized').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">
-          <div class="card-video-box ${item.mediaURL ? 'has-media' : ''}" id="box_${item.id}"
-               data-card-id="${item.id}" tabindex="0" role="group"
-               aria-label="Media upload area for ${item.name}"
-               onpointerdown="setActiveUploadTarget('${item.id}')"
-               onpointerenter="setActiveUploadTarget('${item.id}')"
-               onfocus="setActiveUploadTarget('${item.id}')"
-               onclick="handleCardMediaClick('${item.id}')"
-               ondragover="handleDragOver(event, '${item.id}')"
-               ondragleave="handleDragLeave(event, '${item.id}')"
-               ondrop="handleFileDrop(event, '${item.id}')">
+      const FORBIDDEN_IDS = new Set(["__proto__", "constructor", "prototype", "toString", "valueOf", "hasOwnProperty"]);
+      const toSafeDomToken = (value) => {
+        const s = String(value ?? "");
+        return /^[A-Za-z0-9._-]+$/.test(s) ? s : s.replace(/[^A-Za-z0-9._-]/g, "_");
+      };
+      const isValidItemId = (id) => {
+        if (typeof id === "number") return Number.isFinite(id);
+        if (typeof id !== "string") return false;
+        const trimmed = id.trim();
+        return trimmed.length > 0 && trimmed.length <= 256 && !FORBIDDEN_IDS.has(id) && !FORBIDDEN_IDS.has(trimmed);
+      };
 
-            <video id="vid_${item.id}" autoplay loop muted playsinline></video>
-            <img id="img_${item.id}" alt="${item.name}">
-            <iframe id="yt_${item.id}" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      const getCardActionContext = (target) => {
+        const card = target?.closest?.(".movement-card");
+        if (!card || !grid.contains(card)) return null;
+        return { card, itemId: card.dataset.promptId || "" };
+      };
 
-            <div class="upload-overlay admin-only" id="overlay_${item.id}">
-              <div onclick="triggerFileInput(event, '${item.id}')" style="display: flex; flex-direction: column; align-items: center; gap: 0.2rem;">
-                <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
-                <span class="upload-txt">Click, Drag & Drop or Paste Media (Ctrl+V)</span>
-              </div>
-              <div class="link-upload-pill" onclick="openLinkModal('${item.id}', event)">
-                <i class="fa-solid fa-link"></i>
-                <span>Paste Link (Drive / YT / Insta)</span>
-              </div>
-            </div>
+      const findVaultItemById = (itemId) => {
+        if (!isValidItemId(itemId)) return null;
+        return (window.allVaultItems || []).find(entry => entry && String(entry.id ?? "") === String(itemId)) || null;
+      };
 
-            <input type="file" class="file-input" id="input_${item.id}" accept="video/*,image/*" multiple onchange="handleFileInputChange(event, '${item.id}')">
-          </div>
+      if (!grid.dataset.cmDelegated) {
+        grid.dataset.cmDelegated = "1";
 
-          <div class="card-details">
-            <div>
-              <div class="card-meta">
-                <span class="tag-badge">${item.category || 'Movement'}</span>
-                <button type="button" draggable="true" class="prompt-drag-handle" title="Drag to reorder this prompt" aria-label="Drag to reorder"><i class="fa-solid fa-grip-vertical"></i></button>
-                
-                <div class="card-meta-actions admin-only">
-                  <button type="button" class="meta-action-btn edit-btn" title="Paste / Attach Link" onclick="openLinkModal('${item.id}', event)">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                  </button>
+        grid.addEventListener("pointerdown", (event) => {
+          const box = event.target.closest?.(".card-video-box");
+          if (box && grid.contains(box) && box.dataset.cardId) {
+            setActiveUploadTarget(box.dataset.cardId);
+          }
+        });
 
-                  <button type="button" class="meta-action-btn dl-btn" title="Download Media" onclick="downloadCardMedia('${item.id}', '${item.name.replace(/'/g, "\\'")}', event)">
-                    <i class="fa-solid fa-download"></i>
-                  </button>
-                  
-                  <button type="button" class="meta-action-btn del-btn" title="Delete Media" onclick="deleteCardMedia('${item.id}', event)">
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                </div>
-              </div>
+        grid.addEventListener("pointerover", (event) => {
+          const box = event.target.closest?.(".card-video-box");
+          if (box && grid.contains(box) && box.dataset.cardId) {
+            setActiveUploadTarget(box.dataset.cardId);
+          }
+        });
 
-              <h3 id="title_${item.id}">${item.name}</h3>
-              
-              <div class="prompt-wrapper prompt-border-glow" id="prompt_wrap_${item.id}">
-                <div class="prompt-content" id="content_${item.id}">
-                  <p class="prompt-box" id="text_${item.id}">${item.prompt}</p>
-                </div>
-                <video id="copied_video_${item.id}" class="copied-video-player" muted playsinline preload="none"></video>
-              </div>
-              <div class="prompt-actions admin-only" aria-label="Prompt actions">
-                <button type="button" class="meta-action-btn edit-btn prompt-action-btn" title="Edit Prompt" aria-label="Edit prompt" onclick="openEditPromptModal('${item.id}', event)">
-                  <i class="fa-solid fa-pen-to-square"></i>
-                </button>
-                <button type="button" class="meta-action-btn del-btn prompt-action-btn" title="Delete Prompt" aria-label="Delete prompt" onclick="deletePromptCard('${item.id}', event)">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-            </div>
+        grid.addEventListener("focusin", (event) => {
+          const box = event.target.closest?.(".card-video-box");
+          if (box && grid.contains(box) && box.dataset.cardId) {
+            setActiveUploadTarget(box.dataset.cardId);
+          }
+        });
 
-                        <div class="prompt-send-actions">
-              <button type="button" class="copy-btn" onclick="copyCardPrompt('${item.id}')">
-                <i class="fa-solid fa-copy"></i> Copy Prompt
-              </button>
-              <button type="button" class="send-gemini-card-btn" onclick="sendCardPromptToGemini('${item.id}')">
-                <i class="fa-brands fa-google"></i> Send to Gemini
-              </button>
-              <button type="button" class="send-chatgpt-card-btn" onclick="sendCardPromptToChatGPT('${item.id}')">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> Send to ChatGPT
-              </button>
-            </div>
-            <button type="button" class="use-gemini-btn" onclick="insertPromptIntoGemini('${item.id}')">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> Use in Gemini
-            </button>
-            <button type="button" class="send-flow-card-btn" onclick="sendCardPromptToFlow('${item.id}')">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i> Send to Flow
-            </button>
-          </div>
-        </div>
-      `;
-      }).join('');
+        grid.addEventListener("dragover", (event) => {
+          const box = event.target.closest?.(".card-video-box");
+          if (box && grid.contains(box) && box.dataset.cardId) {
+            handleDragOver(event, box.dataset.cardId);
+          }
+        });
+
+        grid.addEventListener("dragleave", (event) => {
+          const box = event.target.closest?.(".card-video-box");
+          if (box && grid.contains(box) && box.dataset.cardId) {
+            handleDragLeave(event, box.dataset.cardId);
+          }
+        });
+
+        grid.addEventListener("drop", (event) => {
+          const box = event.target.closest?.(".card-video-box");
+          if (box && grid.contains(box) && box.dataset.cardId) {
+            handleFileDrop(event, box.dataset.cardId);
+          }
+        });
+
+        grid.addEventListener("change", (event) => {
+          const input = event.target.closest?.("input.file-input");
+          if (input && grid.contains(input) && input.dataset.itemId) {
+            handleFileInputChange(event, input.dataset.itemId);
+          }
+        });
+
+        grid.addEventListener("click", (event) => {
+          const actionEl = event.target.closest?.("[data-card-action]");
+          if (actionEl && grid.contains(actionEl)) {
+            const action = actionEl.dataset.cardAction;
+            const itemId = actionEl.dataset.itemId || "";
+            if (!isValidItemId(itemId)) return;
+            const item = findVaultItemById(itemId);
+            if (!item) return;
+            switch (action) {
+              case "trigger-file":
+                triggerFileInput(event, itemId);
+                return;
+              case "open-link":
+                openLinkModal(itemId, event);
+                return;
+              case "download-media":
+                downloadCardMedia(itemId, String(item.name ?? "media"), event);
+                return;
+              case "delete-media":
+                deleteCardMedia(itemId, event);
+                return;
+              case "edit-prompt":
+                openEditPromptModal(itemId, event);
+                return;
+              case "delete-prompt":
+                deletePromptCard(itemId, event);
+                return;
+              case "copy-prompt":
+                copyCardPrompt(itemId);
+                return;
+              case "send-gemini":
+                sendCardPromptToGemini(itemId);
+                return;
+              case "send-chatgpt":
+                sendCardPromptToChatGPT(itemId);
+                return;
+              case "use-gemini":
+                insertPromptIntoGemini(itemId);
+                return;
+              case "send-flow":
+                sendCardPromptToFlow(itemId);
+                return;
+            }
+          }
+
+          const box = event.target.closest?.(".card-video-box");
+          if (box && grid.contains(box) && !event.target.closest?.("input.file-input")) {
+            const ctx = getCardActionContext(box);
+            const cardId = box.dataset.cardId || ctx?.itemId || "";
+            if (isValidItemId(cardId) && findVaultItemById(cardId)) handleCardMediaClick(cardId);
+          }
+        });
+      }
+
+      const makeIcon = (className) => {
+        const icon = document.createElement("i");
+        icon.className = className;
+        return icon;
+      };
+
+      const makeActionButton = ({ className, title, ariaLabel, iconClass, label, action, itemId }) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = className;
+        if (title) btn.title = title;
+        if (ariaLabel) btn.setAttribute("aria-label", ariaLabel);
+        btn.dataset.cardAction = action;
+        btn.dataset.itemId = String(itemId);
+        if (iconClass) btn.appendChild(makeIcon(iconClass));
+        if (label) btn.appendChild(document.createTextNode(" " + label));
+        return btn;
+      };
+
+      const fragment = document.createDocumentFragment();
+      const usedDomIds = new Set();
+
+      list.forEach((item, index) => {
+        if (!item || !isValidItemId(item.id)) return;
+        const rawId = String(item.id);
+        let domId = toSafeDomToken(rawId);
+        if (usedDomIds.has(domId)) {
+          let suffix = 2;
+          while (usedDomIds.has(`${domId}_${suffix}`)) suffix++;
+          domId = `${domId}_${suffix}`;
+        }
+        usedDomIds.add(domId);
+        const rawName = String(item.name ?? "");
+        const rawCategory = String(item.category || "Uncategorized");
+        const rawPrompt = String(item.prompt ?? "");
+
+        const card = document.createElement("div");
+        card.className = `movement-card${index < 2 ? " beam-card" : ""}`;
+        card.id = `card_${domId}`;
+        card.dataset.promptId = rawId;
+        card.dataset.category = rawCategory;
+
+        // Media preview & upload zone
+        const videoBox = document.createElement("div");
+        videoBox.className = `card-video-box${item.mediaURL ? " has-media" : ""}`;
+        videoBox.id = `box_${domId}`;
+        videoBox.dataset.cardId = rawId;
+        videoBox.tabIndex = 0;
+        videoBox.setAttribute("role", "group");
+        videoBox.setAttribute("aria-label", `Media upload area for ${rawName}`);
+
+        const vid = document.createElement("video");
+        vid.id = `vid_${domId}`;
+        vid.autoplay = true;
+        vid.loop = true;
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.setAttribute("playsinline", "");
+
+        const img = document.createElement("img");
+        img.id = `img_${domId}`;
+        img.alt = rawName;
+
+        const yt = document.createElement("iframe");
+        yt.id = `yt_${domId}`;
+        yt.allow = "autoplay; encrypted-media";
+        yt.allowFullscreen = true;
+
+        const overlay = document.createElement("div");
+        overlay.className = "upload-overlay admin-only";
+        overlay.id = `overlay_${domId}`;
+
+        const triggerWrap = document.createElement("div");
+        triggerWrap.dataset.cardAction = "trigger-file";
+        triggerWrap.dataset.itemId = rawId;
+        triggerWrap.style.display = "flex";
+        triggerWrap.style.flexDirection = "column";
+        triggerWrap.style.alignItems = "center";
+        triggerWrap.style.gap = "0.2rem";
+        triggerWrap.appendChild(makeIcon("fa-solid fa-cloud-arrow-up cloud-icon"));
+        const uploadTxt = document.createElement("span");
+        uploadTxt.className = "upload-txt";
+        uploadTxt.textContent = "Click, Drag & Drop or Paste Media (Ctrl+V)";
+        triggerWrap.appendChild(uploadTxt);
+
+        const linkPill = document.createElement("div");
+        linkPill.className = "link-upload-pill";
+        linkPill.dataset.cardAction = "open-link";
+        linkPill.dataset.itemId = rawId;
+        linkPill.appendChild(makeIcon("fa-solid fa-link"));
+        const linkSpan = document.createElement("span");
+        linkSpan.textContent = "Paste Link (Drive / YT / Insta)";
+        linkPill.appendChild(linkSpan);
+
+        overlay.append(triggerWrap, linkPill);
+
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.className = "file-input";
+        fileInput.id = `input_${domId}`;
+        fileInput.dataset.itemId = rawId;
+        fileInput.accept = "video/*,image/*";
+        fileInput.multiple = true;
+
+        videoBox.append(vid, img, yt, overlay, fileInput);
+
+        // Card details
+        const details = document.createElement("div");
+        details.className = "card-details";
+
+        const topSection = document.createElement("div");
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+
+        const badge = document.createElement("span");
+        badge.className = "tag-badge";
+        badge.textContent = item.category ? String(item.category) : "Movement";
+
+        const dragBtn = document.createElement("button");
+        dragBtn.type = "button";
+        dragBtn.draggable = true;
+        dragBtn.className = "prompt-drag-handle";
+        dragBtn.title = "Drag to reorder this prompt";
+        dragBtn.setAttribute("aria-label", "Drag to reorder");
+        dragBtn.appendChild(makeIcon("fa-solid fa-grip-vertical"));
+
+        const metaActions = document.createElement("div");
+        metaActions.className = "card-meta-actions admin-only";
+        metaActions.append(
+          makeActionButton({ className: "meta-action-btn edit-btn", title: "Paste / Attach Link", iconClass: "fa-solid fa-cloud-arrow-up", action: "open-link", itemId: rawId }),
+          makeActionButton({ className: "meta-action-btn dl-btn", title: "Download Media", iconClass: "fa-solid fa-download", action: "download-media", itemId: rawId }),
+          makeActionButton({ className: "meta-action-btn del-btn", title: "Delete Media", iconClass: "fa-solid fa-trash", action: "delete-media", itemId: rawId })
+        );
+
+        meta.append(badge, dragBtn, metaActions);
+
+        const titleEl = document.createElement("h3");
+        titleEl.id = `title_${domId}`;
+        titleEl.textContent = rawName;
+
+        const promptWrap = document.createElement("div");
+        promptWrap.className = "prompt-wrapper prompt-border-glow";
+        promptWrap.id = `prompt_wrap_${domId}`;
+
+        const promptContent = document.createElement("div");
+        promptContent.className = "prompt-content";
+        promptContent.id = `content_${domId}`;
+
+        const promptBox = document.createElement("p");
+        promptBox.className = "prompt-box";
+        promptBox.id = `text_${domId}`;
+        promptBox.textContent = rawPrompt;
+        promptContent.appendChild(promptBox);
+
+        const copiedVid = document.createElement("video");
+        copiedVid.id = `copied_video_${domId}`;
+        copiedVid.className = "copied-video-player";
+        copiedVid.muted = true;
+        copiedVid.playsInline = true;
+        copiedVid.setAttribute("playsinline", "");
+        copiedVid.preload = "none";
+
+        promptWrap.append(promptContent, copiedVid);
+
+        const promptActions = document.createElement("div");
+        promptActions.className = "prompt-actions admin-only";
+        promptActions.setAttribute("aria-label", "Prompt actions");
+        promptActions.append(
+          makeActionButton({ className: "meta-action-btn edit-btn prompt-action-btn", title: "Edit Prompt", ariaLabel: "Edit prompt", iconClass: "fa-solid fa-pen-to-square", action: "edit-prompt", itemId: rawId }),
+          makeActionButton({ className: "meta-action-btn del-btn prompt-action-btn", title: "Delete Prompt", ariaLabel: "Delete prompt", iconClass: "fa-solid fa-trash", action: "delete-prompt", itemId: rawId })
+        );
+
+        topSection.append(meta, titleEl, promptWrap, promptActions);
+
+        const sendActions = document.createElement("div");
+        sendActions.className = "prompt-send-actions";
+        sendActions.append(
+          makeActionButton({ className: "copy-btn", iconClass: "fa-solid fa-copy", label: "Copy Prompt", action: "copy-prompt", itemId: rawId }),
+          makeActionButton({ className: "send-gemini-card-btn", iconClass: "fa-brands fa-google", label: "Send to Gemini", action: "send-gemini", itemId: rawId }),
+          makeActionButton({ className: "send-chatgpt-card-btn", iconClass: "fa-solid fa-arrow-up-right-from-square", label: "Send to ChatGPT", action: "send-chatgpt", itemId: rawId })
+        );
+
+        const useGeminiBtn = makeActionButton({ className: "use-gemini-btn", iconClass: "fa-solid fa-wand-magic-sparkles", label: "Use in Gemini", action: "use-gemini", itemId: rawId });
+        const sendFlowBtn = makeActionButton({ className: "send-flow-card-btn", iconClass: "fa-solid fa-arrow-up-right-from-square", label: "Send to Flow", action: "send-flow", itemId: rawId });
+
+        details.append(topSection, sendActions, useGeminiBtn, sendFlowBtn);
+        card.append(videoBox, details);
+        fragment.appendChild(card);
+      });
+
+      grid.replaceChildren(fragment);
 
       list.forEach(item => {
         if (item.mediaURL) {
@@ -3847,7 +4109,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
       window.activeLightboxItem = { id: id, item: item, media: media };
 
-      lightboxTitle.innerHTML = `<i class="fa-solid fa-clapperboard" style="color: var(--accent-cyan);"></i> ${item ? item.name : 'Media Preview'}`;
+      const titleIcon = document.createElement('i');
+      titleIcon.className = 'fa-solid fa-clapperboard';
+      titleIcon.style.color = 'var(--accent-cyan)';
+      lightboxTitle.replaceChildren(titleIcon, document.createTextNode(' ' + (item ? String(item.name ?? '') : 'Media Preview')));
       lightboxPrompt.innerText = item ? item.prompt : '';
 
       lightboxStage.innerHTML = '';
@@ -5341,24 +5606,40 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
     window.sendCardPromptToFlow = async function(itemId) {
       const item = window.allVaultItems?.find(entry => String(entry.id) === String(itemId));
-      const button = document.querySelector(`[onclick="sendCardPromptToFlow('${itemId}')"]`);
+      const button = [...document.querySelectorAll('.send-flow-card-btn')]
+        .find(btn => btn.dataset.itemId === String(itemId));
       const promptText = String(item?.prompt || "").trim();
       if (!promptText) { if (directorLibraryStatus) directorLibraryStatus.textContent = "This card has no prompt text."; return; }
       if (button) { button.disabled = true; button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending…'; }
       const requestId = "flow-card-" + Date.now() + "-" + Math.random().toString(36).slice(2,8);
+      const targetOrigin = (window.location.origin && window.location.origin !== "null") ? window.location.origin : "";
+      if (!targetOrigin) {
+        if (button) { button.disabled=false; button.innerHTML='<i class="fa-solid fa-arrow-up-right-from-square"></i> Send to Flow'; }
+        if (directorLibraryStatus) directorLibraryStatus.textContent = "Flow Connector requires an HTTP/HTTPS origin.";
+        return;
+      }
       const timeout = setTimeout(() => {
         window.removeEventListener("message", handler);
         if (button) { button.disabled=false; button.innerHTML='<i class="fa-solid fa-arrow-up-right-from-square"></i> Send to Flow'; }
         if (directorLibraryStatus) directorLibraryStatus.textContent = "Flow Connector timed out. Ensure the extension is enabled, then retry.";
       }, 30000);
       const handler = event => {
-        if (event.source !== window || event.data?.source !== "cinemotion-flow-extension" || event.data?.requestId !== requestId) return;
+        const d = event.data;
+        if (
+          event.source !== window ||
+          event.origin !== targetOrigin ||
+          !d || typeof d !== "object" ||
+          d.source !== "cinemotion-flow-extension" ||
+          d.requestId !== requestId ||
+          typeof d.ok !== "boolean" ||
+          (d.message !== undefined && typeof d.message !== "string")
+        ) return;
         clearTimeout(timeout); window.removeEventListener("message",handler);
-        if (button) { button.disabled=false; button.innerHTML=event.data.ok?'<i class="fa-solid fa-check"></i> Resend to Flow':'<i class="fa-solid fa-arrow-up-right-from-square"></i> Send to Flow'; }
-        if (directorLibraryStatus) directorLibraryStatus.textContent = event.data.message || (event.data.ok?"Prompt sent to Flow. Review it; Generate is not clicked.":"Flow send failed.");
+        if (button) { button.disabled=false; button.innerHTML=d.ok?'<i class="fa-solid fa-check"></i> Resend to Flow':'<i class="fa-solid fa-arrow-up-right-from-square"></i> Send to Flow'; }
+        if (directorLibraryStatus) directorLibraryStatus.textContent = d.message || (d.ok?"Prompt sent to Flow. Review it; Generate is not clicked.":"Flow send failed.");
       };
       window.addEventListener("message",handler);
-      window.postMessage({source:"cinemotion-studio",type:"CINEMOTION_SEND_TO_FLOW",requestId,prompt:promptText,references:[]},"*");
+      window.postMessage({source:"cinemotion-studio",type:"CINEMOTION_SEND_TO_FLOW",requestId,prompt:promptText,references:[]}, targetOrigin);
     };
 
     window.insertPromptIntoGemini = function(itemId) {
@@ -5944,15 +6225,34 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         progressBubble.classList.add("gemini-tool-progress");
         progressBubble.setAttribute("role","status");
         progressBubble.setAttribute("aria-live","polite");
-        progressBubble.innerHTML = '<div class="progress-head"><span class="progress-spinner"></span><span>AI Director · Specialist analysis</span></div><div class="progress-tools-list"></div>';
-        const list = progressBubble.querySelector(".progress-tools-list");
+        const progressHead = document.createElement("div");
+        progressHead.className = "progress-head";
+        const progressSpinner = document.createElement("span");
+        progressSpinner.className = "progress-spinner";
+        const progressLabel = document.createElement("span");
+        progressLabel.textContent = "AI Director · Specialist analysis";
+        progressHead.append(progressSpinner, progressLabel);
+        const list = document.createElement("div");
+        list.className = "progress-tools-list";
+        progressBubble.replaceChildren(progressHead, list);
         const renderProgress = () => {
           if (!list || !progressBubble) return;
-          list.innerHTML = progressTools.slice(0, progressIndex + 1).map((name, i) => {
+          const rows = document.createDocumentFragment();
+          progressTools.slice(0, progressIndex + 1).forEach((name, i) => {
             const done = i < progressIndex;
             const active = i === progressIndex && progressIndex < progressTools.length;
-            return '<div class="progress-tool-row '+(done?'done':active?'active':'')+'"><span class="progress-tool-name">'+name+'</span><span class="progress-tool-state">'+(done?'Analyzed':active?'Working…':'Queued')+'</span></div>';
-          }).join("");
+            const row = document.createElement("div");
+            row.className = "progress-tool-row" + (done ? " done" : active ? " active" : "");
+            const nameEl = document.createElement("span");
+            nameEl.className = "progress-tool-name";
+            nameEl.textContent = String(name ?? "");
+            const stateEl = document.createElement("span");
+            stateEl.className = "progress-tool-state";
+            stateEl.textContent = done ? "Analyzed" : active ? "Working…" : "Queued";
+            row.append(nameEl, stateEl);
+            rows.appendChild(row);
+          });
+          list.replaceChildren(rows);
           list.scrollTop = list.scrollHeight;
           geminiMessages.scrollTop = geminiMessages.scrollHeight;
         };
@@ -6401,7 +6701,29 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
           const audit=document.createElement("section");
           audit.className="cinemotion-quality-audit";
           const scoreColor=qualityAudit.score>=85?"#65e6ad":qualityAudit.score>=65?"#f6c86b":"#ff8a8a";
-          audit.innerHTML='<div class="cinemotion-audit-head"><strong>🎬 Cinematic Prompt Quality Check</strong><span class="cinemotion-audit-score" style="color:'+scoreColor+'">'+qualityAudit.score+'/100</span></div><div class="cinemotion-audit-grade">'+qualityAudit.grade+'</div><div class="cinemotion-audit-checks">'+qualityAudit.checks.map(x=>'<span class="'+(x.ok?'ok':'missing')+'">'+(x.ok?'✓':'○')+' '+x.label+'</span>').join('')+'</div>';
+          const auditHead = document.createElement("div");
+          auditHead.className = "cinemotion-audit-head";
+          const auditTitle = document.createElement("strong");
+          auditTitle.textContent = "🎬 Cinematic Prompt Quality Check";
+          const auditScore = document.createElement("span");
+          auditScore.className = "cinemotion-audit-score";
+          auditScore.style.color = scoreColor;
+          auditScore.textContent = `${qualityAudit.score}/100`;
+          auditHead.append(auditTitle, auditScore);
+
+          const auditGrade = document.createElement("div");
+          auditGrade.className = "cinemotion-audit-grade";
+          auditGrade.textContent = String(qualityAudit.grade ?? "");
+
+          const auditChecks = document.createElement("div");
+          auditChecks.className = "cinemotion-audit-checks";
+          qualityAudit.checks.forEach((x) => {
+            const chip = document.createElement("span");
+            chip.className = x.ok ? "ok" : "missing";
+            chip.textContent = `${x.ok ? "✓" : "○"} ${String(x.label ?? "")}`;
+            auditChecks.appendChild(chip);
+          });
+          audit.replaceChildren(auditHead, auditGrade, auditChecks);
           const issues=[...qualityAudit.conflicts,...qualityAudit.missing];
           if(issues.length){const list=document.createElement("ul");list.className="cinemotion-audit-issues";issues.slice(0,5).forEach(issue=>{const li=document.createElement("li");li.textContent="WHY IT FAILED — "+issue.why+" | HOW TO FIX — "+issue.fix;list.appendChild(li);});audit.appendChild(list);}
           const improveButton=document.createElement("button");
@@ -6477,17 +6799,33 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
             flowButton.querySelector("span").textContent = "Sending…";
             flowButton.title = "Preparing prompt and references";
             const requestId = "flow-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+            const targetOrigin = (window.location.origin && window.location.origin !== "null") ? window.location.origin : "";
+            if (!targetOrigin) {
+              flowButton.disabled = false;
+              flowButton.querySelector("span").textContent = "Send to Flow";
+              flowButton.title = "Flow Connector requires an HTTP/HTTPS origin.";
+              return;
+            }
             const statusHandler = event => {
-              if (event.source !== window || event.data?.source !== "cinemotion-flow-extension" || event.data?.requestId !== requestId) return;
+              const d = event.data;
+              if (
+                event.source !== window ||
+                event.origin !== targetOrigin ||
+                !d || typeof d !== "object" ||
+                d.source !== "cinemotion-flow-extension" ||
+                d.requestId !== requestId ||
+                typeof d.ok !== "boolean" ||
+                (d.message !== undefined && typeof d.message !== "string")
+              ) return;
               window.removeEventListener("message", statusHandler);
               flowButton.disabled = false;
-              if (event.data.ok) {
+              if (d.ok) {
                 flowButton.querySelector("span").textContent = "Resend to Flow";
-                flowButton.title = event.data.message || "Sent to Google Flow. Switch accounts there and click Resend to Flow again.";
+                flowButton.title = d.message || "Sent to Google Flow. Switch accounts there and click Resend to Flow again.";
                 flowButton.classList.add("sent");
               } else {
                 flowButton.querySelector("span").textContent = "Send to Flow";
-                flowButton.title = event.data.message || "Could not send to Google Flow. Check the Chrome extension.";
+                flowButton.title = d.message || "Could not send to Google Flow. Check the Chrome extension.";
               }
             };
             window.addEventListener("message", statusHandler);
@@ -6496,7 +6834,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
               for (const file of sourceFiles) {
                 references.push({ name: file.name, mimeType: file.type || "application/octet-stream", base64: await fileToBase64(file) });
               }
-              window.postMessage({ source: "cinemotion-studio", type: "CINEMOTION_SEND_TO_FLOW", requestId, prompt: promptToSend, references }, "*");
+              window.postMessage({ source: "cinemotion-studio", type: "CINEMOTION_SEND_TO_FLOW", requestId, prompt: promptToSend, references }, targetOrigin);
               setTimeout(() => {
                 if (flowButton.disabled) {
                   window.removeEventListener("message", statusHandler);
@@ -8232,6 +8570,7 @@ grid?.addEventListener('click',e=>{const b=e.target.closest('[data-focus-tool]')
 }
 </style>
 
+<script defer src="src/scripts/motion-system.js"></script>
 </body>
 </html>
 <style id="gemini-glow-final-override">
