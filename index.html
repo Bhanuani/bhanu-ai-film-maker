@@ -2231,21 +2231,44 @@ body::after{
       }
     }
 
-    /* ===== 2. Compact Prompt Cards (~40% height reduction, zero scaling/cropping) ===== */
+    /* ===== 2. Universal Uniform Prompt Card Sizing System (ALL categories, current & future) ===== */
+    :root {
+      --cm-card-height: 376px;
+      --cm-card-media-h: 108px;
+      --cm-card-pad-x: 11px;
+      --cm-card-pad-top: 10px;
+      --cm-card-pad-bottom: 10px;
+      --cm-card-gap: 6px;
+      --cm-card-meta-h: 24px;
+      --cm-card-title-h: 36px;
+      --cm-card-desc-h: 72px;
+      --cm-card-actions-h: 28px;
+      --cm-card-copy-h: 34px;
+      --cm-card-ai-h: 32px;
+      --cm-card-send-gap: 5px;
+    }
     .movements-grid {
       gap: 1rem;
       align-items: stretch;
     }
     .movement-card {
-      height: 100%;
-      min-height: 0;
+      box-sizing: border-box;
+      width: 100%;
+      height: var(--cm-card-height);
+      min-height: var(--cm-card-height);
+      max-height: var(--cm-card-height);
+      display: flex;
+      flex-direction: column;
     }
 
-    /* 1. Media upload / drop-zone */
+    /* 1. Fixed media upload / drop-zone */
     .movement-card .card-video-box {
-      height: 112px;
-      min-height: 112px;
+      height: var(--cm-card-media-h);
+      min-height: var(--cm-card-media-h);
+      max-height: var(--cm-card-media-h);
+      flex: 0 0 var(--cm-card-media-h);
       aspect-ratio: auto;
+      width: 100%;
     }
     .movement-card .upload-overlay {
       margin: 5px;
@@ -2271,32 +2294,46 @@ body::after{
       line-height: 1.2;
     }
 
-    /* Card inner container */
+    /* Card inner container locked to remaining exact card height */
     .movement-card > .card-details {
-      padding: 10px 11px 11px;
-      gap: 6px;
+      box-sizing: border-box;
+      height: calc(var(--cm-card-height) - var(--cm-card-media-h) - 2px);
+      min-height: 0;
+      padding: var(--cm-card-pad-top) var(--cm-card-pad-x) var(--cm-card-pad-bottom);
+      gap: var(--cm-card-gap);
+      display: flex;
+      flex-direction: column;
       justify-content: flex-start;
       flex: 1 1 auto;
-      min-height: 0;
+      overflow: hidden;
     }
     .movement-card .card-details > div:first-child {
       display: flex;
       flex-direction: column;
-      flex: 1 1 auto;
+      flex: 0 0 auto;
       min-height: 0;
     }
 
-    /* 2 & 3. Category label + upload / download / delete actions */
+    /* 2 & 3. Fixed category badge + media actions row */
     .movement-card .card-meta {
+      height: var(--cm-card-meta-h);
+      min-height: var(--cm-card-meta-h);
+      max-height: var(--cm-card-meta-h);
+      flex: 0 0 var(--cm-card-meta-h);
       margin-bottom: 4px;
-      min-height: 24px;
       gap: 6px;
+      overflow: hidden;
     }
     .movement-card .tag-badge {
       font-size: 0.62rem;
       padding: 0.14rem 0.42rem;
       line-height: 1.2;
       border-radius: 5px;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .movement-card .prompt-drag-handle {
       width: 24px;
@@ -2304,9 +2341,11 @@ body::after{
       margin-left: 2px;
       border-radius: 6px;
       font-size: 0.7rem;
+      flex: 0 0 24px;
     }
     .movement-card .card-meta-actions {
       gap: 5px;
+      flex: 0 0 auto;
     }
     .movement-card .card-meta-actions .meta-action-btn {
       width: 24px;
@@ -2315,31 +2354,57 @@ body::after{
       border-radius: 6px;
     }
 
-    /* 4. Prompt title */
+    /* 4. Fixed 2-line prompt title area */
     .movement-card .card-details h3 {
-      font-size: 0.94rem;
+      height: var(--cm-card-title-h);
+      min-height: var(--cm-card-title-h);
+      max-height: var(--cm-card-title-h);
+      flex: 0 0 var(--cm-card-title-h);
+      font-size: 0.91rem;
       line-height: 1.22;
-      margin-bottom: 5px;
+      margin: 0 0 4px 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-word;
     }
 
-    /* 5. Prompt description (natural expansion, no wasted 160px empty box) */
+    /* 5. Fixed description area with internal scroll so full prompt stays intact & accessible */
     .movement-card .prompt-wrapper {
-      flex: 1 1 auto;
-      height: auto;
-      min-height: 62px;
-      max-height: none;
+      flex: 0 0 var(--cm-card-desc-h);
+      height: var(--cm-card-desc-h);
+      min-height: var(--cm-card-desc-h);
+      max-height: var(--cm-card-desc-h);
       border-radius: 8px;
-      align-items: flex-start;
+      overflow: hidden;
+      align-items: stretch;
     }
     .movement-card .prompt-content {
-      height: auto;
+      height: 100%;
       width: 100%;
       padding: 7px 9px;
-      overflow: visible;
+      overflow-y: auto;
+      overflow-x: hidden;
       box-sizing: border-box;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 210, 255, 0.55) rgba(255, 255, 255, 0.04);
+    }
+    .movement-card .prompt-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    .movement-card .prompt-content::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+    }
+    .movement-card .prompt-content::-webkit-scrollbar-thumb {
+      background: rgba(0, 210, 255, 0.5);
+      border-radius: 999px;
     }
     .movement-card .prompt-box {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       line-height: 1.38;
       min-height: 0;
       max-height: none;
@@ -2348,13 +2413,15 @@ body::after{
       margin: 0;
     }
 
-    /* 6. Edit & delete actions */
+    /* 6. Fixed edit & delete actions row */
     .movement-card .prompt-actions {
       display: flex !important;
       width: 100%;
-      min-height: 28px;
-      height: 28px;
-      margin: auto 0 0 !important;
+      height: var(--cm-card-actions-h);
+      min-height: var(--cm-card-actions-h);
+      max-height: var(--cm-card-actions-h);
+      flex: 0 0 var(--cm-card-actions-h);
+      margin: 0 !important;
       padding-top: 4px;
       align-items: center;
       justify-content: flex-end !important;
@@ -2370,13 +2437,16 @@ body::after{
       margin: 0;
     }
 
-    /* 7, 8 & 9. Copy Prompt, Send to Gemini, Send to ChatGPT */
+    /* 7. Bottom-pinned Copy Prompt, Send to Gemini & Send to ChatGPT buttons */
     .movement-card .prompt-send-actions {
-      margin-top: 2px;
-      gap: 5px;
+      margin-top: auto;
+      flex: 0 0 auto;
+      gap: var(--cm-card-send-gap);
     }
     .movement-card .prompt-send-actions .copy-btn {
-      min-height: 34px;
+      height: var(--cm-card-copy-h);
+      min-height: var(--cm-card-copy-h);
+      max-height: var(--cm-card-copy-h);
       padding: 6px 10px;
       font-size: 0.77rem;
       border-radius: 7px;
@@ -2385,7 +2455,9 @@ body::after{
     }
     .movement-card .prompt-send-actions .send-gemini-card-btn,
     .movement-card .prompt-send-actions .send-chatgpt-card-btn {
-      min-height: 32px;
+      height: var(--cm-card-ai-h);
+      min-height: var(--cm-card-ai-h);
+      max-height: var(--cm-card-ai-h);
       padding: 5px 6px;
       font-size: 0.69rem;
       border-radius: 7px;
@@ -2398,24 +2470,26 @@ body::after{
       margin-top: 5px;
       padding: 6px 8px;
       font-size: 0.73rem;
+      flex: 0 0 auto;
     }
 
-    /* Mobile comfortable targets without overflow */
+    /* Responsive mobile keeps the exact same uniform card sizing system */
     @media (max-width: 620px) {
       .movement-card .card-video-box {
-        height: 118px;
-        min-height: 118px;
+        height: var(--cm-card-media-h);
+        min-height: var(--cm-card-media-h);
+        max-height: var(--cm-card-media-h);
         aspect-ratio: auto;
       }
       .movement-card .prompt-wrapper {
-        flex-basis: auto;
-        height: auto;
-        min-height: 58px;
-        max-height: none;
+        flex-basis: var(--cm-card-desc-h);
+        height: var(--cm-card-desc-h);
+        min-height: var(--cm-card-desc-h);
+        max-height: var(--cm-card-desc-h);
       }
       .movement-card > .card-details {
-        padding: 10px;
-        gap: 6px;
+        padding: var(--cm-card-pad-top) 10px var(--cm-card-pad-bottom);
+        gap: var(--cm-card-gap);
       }
       .movement-card .prompt-send-actions .send-gemini-card-btn,
       .movement-card .prompt-send-actions .send-chatgpt-card-btn {
@@ -2433,16 +2507,20 @@ body::after{
       }
     }
 
-    /* Keep Director Split Mode compact & consistent */
+    /* Director Split Mode keeps uniform card height including its 2 extra workspace buttons */
+    body.director-mode {
+      --cm-card-height: 446px;
+    }
     body.director-mode .movement-card .card-video-box {
-      height: 100px;
-      min-height: 100px;
+      height: var(--cm-card-media-h);
+      min-height: var(--cm-card-media-h);
+      max-height: var(--cm-card-media-h);
       aspect-ratio: auto;
     }
     body.director-mode .movement-card .prompt-wrapper {
-      height: auto;
-      min-height: 56px;
-      max-height: none;
+      height: var(--cm-card-desc-h);
+      min-height: var(--cm-card-desc-h);
+      max-height: var(--cm-card-desc-h);
     }
   </style>
   <style id="cinemotion-header-responsive-fix">
@@ -3697,6 +3775,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     ];
 
     window.allVaultItems = [...defaultMovements, ...cameraAnglesFromPdf, ...cameraShotsFromPdf, ...atmosphereThemesFromPdf, ...masterPromptsList];
+    window.__cinemotionBaseVaultItems = window.allVaultItems.map(item => ({ ...item }));
     let currentCategory = "All";
 
     const heroVid = document.getElementById("heroVideo");
@@ -3733,7 +3812,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       };
       dbReq.onsuccess = (e) => {
         localDB = e.target.result;
-        renderCards(window.allVaultItems);
+        if (typeof filterCards === "function") filterCards();
+        else renderCards(window.allVaultItems);
       };
       dbReq.onerror = (e) => console.error("IndexedDB initialization failed:", e.target.error);
     }
@@ -3902,6 +3982,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         req.onsuccess = () => {
           const mediaById = new Map((req.result || []).map(record => [record.id, record]));
           list.forEach(item => {
+            // Do not let stale browser-local IndexedDB media overwrite newer cloud media URLs.
+            if (item.mediaURL) return;
             const record = mediaById.get(item.id);
             if (!record) return;
             if (record.fileBlob) {
@@ -3917,13 +3999,17 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       refreshPromptSortable();
     }
 
-    // Prompt arrangement is admin-only. Orders are stored per category in this browser.
+    // Prompt arrangement is admin-only. Orders are cached in localStorage and synced via Firestore.
     const PROMPT_ORDER_STORAGE_KEY = "cinemotionPromptOrder_v1";
     let promptSortable = null;
     function readPromptOrders() {
       try { return JSON.parse(localStorage.getItem(PROMPT_ORDER_STORAGE_KEY) || "{}") || {}; }
       catch (_) { return {}; }
     }
+    window.__cinemotionWriteLocalPromptOrders = function(orders) {
+      try { localStorage.setItem(PROMPT_ORDER_STORAGE_KEY, JSON.stringify(orders || {})); }
+      catch (error) { console.warn("Could not cache prompt arrangement:", error); }
+    };
     function savePromptOrdersFromGrid() {
       const orders = readPromptOrders();
       const grouped = {};
@@ -3935,8 +4021,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         const previous = orders[category] || [];
         orders[category] = [...ids, ...previous.filter(id => !ids.includes(id))];
       });
-      try { localStorage.setItem(PROMPT_ORDER_STORAGE_KEY, JSON.stringify(orders)); }
-      catch (error) { console.warn("Could not save prompt arrangement:", error); }
+      window.__cinemotionWriteLocalPromptOrders(orders);
+      if (typeof window.savePromptOrdersToFirestore === "function") {
+        Promise.resolve(window.savePromptOrdersToFirestore(orders)).catch(error => {
+          console.warn("Could not sync prompt arrangement to Firestore:", error);
+        });
+      }
     }
     let draggedPromptCard = null;
     let promptDragPointerY = null;
@@ -3982,6 +4072,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData("text/plain", draggedPromptCard.dataset.promptId || "");
         draggedPromptCard.classList.add("sortable-chosen");
+        window.__cinemotionPromptDragging = true;
         promptDragPointerY = event.clientY;
         if (!promptAutoScrollFrame) promptAutoScrollFrame = requestAnimationFrame(runPromptAutoScroll);
       });
@@ -4007,7 +4098,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         stopPromptAutoScroll();
         draggedPromptCard?.classList.remove("sortable-chosen");
         draggedPromptCard = null;
+        window.__cinemotionPromptDragging = false;
         savePromptOrdersFromGrid();
+        if (typeof window.__cinemotionFlushPendingSync === "function") {
+          window.__cinemotionFlushPendingSync();
+        }
       });
     }
     window.addEventListener("dragover", event => {
@@ -4652,22 +4747,24 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     }
 
     function updateCounts() {
-      const catCounts = {
-        'Camera Movement': 0, 'Camera Angles': 0, 'Camera Shots': 0, 'Cinematic Lighting': 0, 'Atmosphere': 0, 'Camera Lens': 0, 'Master Prompts': 0
-      };
-
-      window.allVaultItems.forEach(item => {
-        if (catCounts[item.category] !== undefined) catCounts[item.category]++;
+      const countsByKey = new Map();
+      (window.allVaultItems || []).forEach(item => {
+        const key = String(item.category || '').trim().toLowerCase();
+        countsByKey.set(key, (countsByKey.get(key) || 0) + 1);
       });
 
       const countAll = document.getElementById('count_All');
-      if (countAll) countAll.innerText = window.allVaultItems.length;
+      if (countAll) countAll.innerText = (window.allVaultItems || []).length;
 
-      for (const [cat, count] of Object.entries(catCounts)) {
-        const idKey = 'count_' + cat.replace(/\s+/g, '_');
-        const el = document.getElementById(idKey);
-        if (el) el.innerText = count;
-      }
+      // Update built-in and dynamically added category tab badges consistently.
+      document.querySelectorAll('.categories-bar .cat-tab').forEach(tab => {
+        const countEl = tab.querySelector('.count');
+        if (!countEl || countEl.id === 'count_All') return;
+        const nameEl = [...tab.querySelectorAll('span')].find(span => !span.classList.contains('count') && !span.classList.contains('cat-emoji'));
+        const catName = String(nameEl?.textContent || '').trim().toLowerCase();
+        if (!catName || catName === 'all') return;
+        countEl.innerText = countsByKey.get(catName) || 0;
+      });
     }
 
     const cardCopyClickCounters = {};
@@ -4906,7 +5003,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       const q = searchEl ? searchEl.value.toLowerCase() : '';
       let filtered = window.allVaultItems;
       if (currentCategory !== "All") {
-        filtered = filtered.filter(m => m.category === currentCategory);
+        const wantedCat = String(currentCategory || '').trim().toLowerCase();
+        filtered = filtered.filter(m => String(m.category || '').trim().toLowerCase() === wantedCat);
       } else {
         // Read the visible category NAME (the second span), not the emoji icon.
         // This guarantees All follows the exact tab order: built-ins first,
@@ -5392,7 +5490,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       doc,
       orderBy,
       setDoc,
-      updateDoc
+      updateDoc,
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
     import {
       getStorage,
@@ -5555,14 +5654,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
           document.body.classList.remove("is-admin-active");
           if (byId("profileBadgeRole")) byId("profileBadgeRole").innerText = "VAULT VIEWER";
         }
-        loadFirebaseMovements().then(() => loadVaultCategories()).then(() => {
-          if (typeof window.cinemotionRestoreCategoryFromHash === "function") {
-            window.cinemotionRestoreCategoryFromHash();
-          }
-        });
         loadGeminiHistory();
+        startVaultRealtimeSync();
       } else {
         window.__cinemotionCurrentUserActive = false;
+        stopVaultRealtimeSync();
         document.body.classList.remove("cm-auth-verified", "is-admin-active", "director-mode", "director-show-gemini");
         geminiConversationId = null;
         geminiConversationMessages = [];
@@ -7814,19 +7910,30 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       const mediaType = !url ? "" : (isYoutube ? "youtube" : (isDrive ? "drive" : "video"));
       try {
         if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
-        const movementData = { name: title, category, prompt, mediaURL: url, mediaType, createdAt: new Date().toISOString() };
+        const movementData = {
+          name: title,
+          category,
+          prompt,
+          mediaURL: url,
+          mediaType,
+          createdAt: new Date().toISOString(),
+          createdBy: auth.currentUser?.uid || null
+        };
         const docRef = await addDoc(collection(db, "movements"), movementData);
         movementData.id = docRef.id;
-        window.allVaultItems.unshift(movementData);
-        const categoryTab = [...document.querySelectorAll(".cat-tab")].find(btn =>
-          [...btn.querySelectorAll("span")].some(span => !span.classList.contains("count") && span.textContent.trim() === category)
-        );
-        const categoryCountEl = categoryTab?.querySelector(".count");
-        if (categoryCountEl) categoryCountEl.textContent = String(categoryCount(category));
+        // Deduplicate against real-time onSnapshot arrival so the card never appears twice.
+        const existingIdx = (window.allVaultItems || []).findIndex(item => String(item.id) === String(docRef.id));
+        if (existingIdx >= 0) {
+          window.allVaultItems[existingIdx] = { ...window.allVaultItems[existingIdx], ...movementData };
+        } else {
+          window.allVaultItems.unshift(movementData);
+        }
+        addCategoryToInterface(category);
         filterCards();
+        updateCounts();
         movementForm.reset();
         if (movementModal) movementModal.style.display = "none";
-        alert("New movement saved successfully!");
+        showToast("New movement saved & synced to cloud!");
       } catch (err) {
         showAuthMessage(explainFirebaseError(err, "Saving movement"));
       } finally {
@@ -7912,7 +8019,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       }
       const name = prompt("Enter the new category name:");
       if (!name || !name.trim()) return;
-      const cleanName = name.trim().replace(/\\s+/g, " ");
+      const cleanName = name.trim().replace(/\s+/g, " ");
       const alreadyExists = [...document.querySelectorAll(".cat-tab span:not(.count)")]
         .some(span => span.textContent.trim().toLowerCase() === cleanName.toLowerCase());
       if (alreadyExists) {
@@ -7930,6 +8037,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         });
         addCategoryToInterface(cleanName, "🎬");
         if (itemCategorySelect) itemCategorySelect.value = cleanName;
+        updateCounts();
         showToast(`Category “${cleanName}” saved to your account library.`);
       } catch (err) {
         showAuthMessage(explainFirebaseError(err, "Saving category"));
@@ -7939,74 +8047,286 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       }
     });
 
+    // ===== REAL-TIME CROSS-BROWSER FIRESTORE SYNCHRONIZATION =====
+    const cloudSyncState = {
+      unsubscribers: [],
+      movementsDocs: [],
+      editsMap: new Map(),
+      deletedIds: new Set(),
+      categoriesDocs: [],
+      initialHashRestored: false,
+      pendingRender: false,
+      active: false,
+      orderSyncWritable: true,
+    };
+    window.cinemotionSyncStatus = {
+      movementsActive: false,
+      editsActive: false,
+      deletionsActive: false,
+      categoriesActive: false,
+      orderActive: false,
+      lastSyncAt: null,
+      lastError: null,
+    };
+
+    function getBaseVaultSnapshot() {
+      const src = Array.isArray(window.__cinemotionBaseVaultItems)
+        ? window.__cinemotionBaseVaultItems
+        : (window.allVaultItems || []);
+      return src.map(item => ({ ...item }));
+    }
+
+    function reconcileVaultFromCloud() {
+      if (window.__cinemotionPromptDragging) {
+        cloudSyncState.pendingRender = true;
+        return;
+      }
+      cloudSyncState.pendingRender = false;
+
+      const deletedIds = cloudSyncState.deletedIds;
+      const baseItems = getBaseVaultSnapshot().filter(item => !deletedIds.has(String(item.id)));
+      const baseById = new Map(baseItems.map(item => [String(item.id), item]));
+
+      // Sort in JS so records missing createdAt are NEVER dropped by Firestore orderBy.
+      const sortedMovements = [...cloudSyncState.movementsDocs].sort((a, b) =>
+        String(b.data?.createdAt || "").localeCompare(String(a.data?.createdAt || ""))
+      );
+
+      const customById = new Map();
+      const linkedMediaById = new Map();
+      sortedMovements.forEach(({ id, data }) => {
+        if (!data || typeof data !== "object") return;
+        const docId = String(id);
+        if (data.name && !deletedIds.has(docId)) {
+          customById.set(docId, { id: docId, ...data });
+        } else if (data.linkedCardId && data.mediaURL) {
+          const targetId = String(data.linkedCardId);
+          // Preserve newest linked media per card when multiple docs exist.
+          if (!linkedMediaById.has(targetId)) {
+            linkedMediaById.set(targetId, { mediaURL: data.mediaURL, mediaType: data.mediaType || "" });
+          }
+        }
+      });
+
+      const mergedCustom = [];
+      customById.forEach((customItem, docId) => {
+        if (baseById.has(docId)) {
+          baseById.set(docId, { ...baseById.get(docId), ...customItem });
+        } else {
+          mergedCustom.push(customItem);
+        }
+      });
+
+      const merged = [...mergedCustom, ...baseById.values()];
+      merged.forEach(item => {
+        const key = String(item.id);
+        const linked = linkedMediaById.get(key);
+        if (linked) {
+          item.mediaURL = linked.mediaURL;
+          item.mediaType = linked.mediaType;
+        }
+        const edit = cloudSyncState.editsMap.get(key);
+        if (edit) {
+          if (typeof edit.name === "string") item.name = edit.name;
+          if (typeof edit.prompt === "string") item.prompt = edit.prompt;
+        }
+      });
+
+      window.allVaultItems = merged;
+
+      // Sync custom categories created in vaultCategories or referenced by saved prompts.
+      const savedCats = [...cloudSyncState.categoriesDocs]
+        .filter(data => data?.name)
+        .sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+      savedCats.forEach(data => addCategoryToInterface(data.name, data.emoji || "🎬"));
+      merged.forEach(item => {
+        const name = String(item.category || "").trim();
+        if (name && !BUILT_IN_CATEGORIES.some(c => c.toLowerCase() === name.toLowerCase())) {
+          addCategoryToInterface(name, "🎬");
+        }
+      });
+
+      window.cinemotionSyncStatus.lastSyncAt = new Date().toISOString();
+      filterCards();
+      updateCounts();
+
+      if (!cloudSyncState.initialHashRestored && typeof window.cinemotionRestoreCategoryFromHash === "function") {
+        cloudSyncState.initialHashRestored = true;
+        window.cinemotionRestoreCategoryFromHash();
+      }
+    }
+
+    window.__cinemotionFlushPendingSync = function() {
+      if (cloudSyncState.pendingRender) reconcileVaultFromCloud();
+    };
+
+    window.savePromptOrdersToFirestore = async function(orders) {
+      if (!isVerifiedAdmin() || !cloudSyncState.orderSyncWritable) return false;
+      try {
+        await setDoc(doc(db, "vaultSettings", "promptOrder"), {
+          orders: orders || {},
+          updatedAt: new Date().toISOString(),
+          updatedBy: auth.currentUser?.uid || null
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        if (err?.code === "permission-denied") {
+          cloudSyncState.orderSyncWritable = false;
+          console.warn("Firestore rules do not permit vaultSettings/promptOrder yet; keeping local order cache:", err.message);
+        } else {
+          console.warn("Could not save prompt order to Firestore:", err);
+        }
+        return false;
+      }
+    };
+
+    function stopVaultRealtimeSync() {
+      while (cloudSyncState.unsubscribers.length) {
+        const unsub = cloudSyncState.unsubscribers.pop();
+        try { if (typeof unsub === "function") unsub(); } catch (_) {}
+      }
+      cloudSyncState.active = false;
+      cloudSyncState.movementsDocs = [];
+      cloudSyncState.editsMap = new Map();
+      cloudSyncState.deletedIds = new Set();
+      cloudSyncState.categoriesDocs = [];
+      cloudSyncState.initialHashRestored = false;
+      cloudSyncState.pendingRender = false;
+      window.cinemotionSyncStatus.movementsActive = false;
+      window.cinemotionSyncStatus.editsActive = false;
+      window.cinemotionSyncStatus.deletionsActive = false;
+      window.cinemotionSyncStatus.categoriesActive = false;
+      window.cinemotionSyncStatus.orderActive = false;
+    }
+
+    function startVaultRealtimeSync() {
+      if (!db || cloudSyncState.active) return;
+      stopVaultRealtimeSync();
+      cloudSyncState.active = true;
+      cloudSyncState.orderSyncWritable = true;
+
+      // 1. Real-time movements listener (no orderBy so legacy docs missing createdAt stay visible)
+      const unsubMovements = onSnapshot(
+        collection(db, "movements"),
+        (snapshot) => {
+          window.cinemotionSyncStatus.movementsActive = true;
+          cloudSyncState.movementsDocs = snapshot.docs.map(docSnap => ({ id: docSnap.id, data: docSnap.data() }));
+          reconcileVaultFromCloud();
+        },
+        (err) => {
+          window.cinemotionSyncStatus.movementsActive = false;
+          window.cinemotionSyncStatus.lastError = `movements: ${err?.code || err?.message || err}`;
+          console.error("Firestore movements real-time sync error:", err);
+          // Safe one-shot fallback so existing records still load if streaming fails.
+          loadFirebaseMovements();
+        }
+      );
+
+      // 2. Real-time prompt edits listener
+      const unsubEdits = onSnapshot(
+        collection(db, "promptEdits"),
+        (snapshot) => {
+          window.cinemotionSyncStatus.editsActive = true;
+          const nextMap = new Map();
+          snapshot.forEach(docSnap => {
+            const edit = docSnap.data();
+            nextMap.set(String(edit?.itemId || docSnap.id), edit);
+          });
+          cloudSyncState.editsMap = nextMap;
+          reconcileVaultFromCloud();
+        },
+        (err) => {
+          window.cinemotionSyncStatus.editsActive = false;
+          window.cinemotionSyncStatus.lastError = `promptEdits: ${err?.code || err?.message || err}`;
+          console.warn("Could not subscribe to prompt edits; showing saved prompts:", err);
+        }
+      );
+
+      // 3. Real-time prompt deletions (tombstones) listener
+      const unsubDeletions = onSnapshot(
+        collection(db, "promptDeletions"),
+        (snapshot) => {
+          window.cinemotionSyncStatus.deletionsActive = true;
+          cloudSyncState.deletedIds = new Set(snapshot.docs.map(docSnap => String(docSnap.id)));
+          reconcileVaultFromCloud();
+        },
+        (err) => {
+          window.cinemotionSyncStatus.deletionsActive = false;
+          window.cinemotionSyncStatus.lastError = `promptDeletions: ${err?.code || err?.message || err}`;
+          console.warn("Could not subscribe to prompt deletion records:", err);
+        }
+      );
+
+      // 4. Real-time categories listener
+      const unsubCategories = onSnapshot(
+        collection(db, "vaultCategories"),
+        (snapshot) => {
+          window.cinemotionSyncStatus.categoriesActive = true;
+          cloudSyncState.categoriesDocs = snapshot.docs.map(docSnap => docSnap.data());
+          reconcileVaultFromCloud();
+        },
+        (err) => {
+          window.cinemotionSyncStatus.categoriesActive = false;
+          window.cinemotionSyncStatus.lastError = `vaultCategories: ${err?.code || err?.message || err}`;
+          console.warn("Could not subscribe to saved categories:", err);
+          if (directorLibraryStatus) {
+            directorLibraryStatus.textContent = "Could not sync saved categories. Check Firestore rules for vaultCategories.";
+          }
+        }
+      );
+
+      // 5. Real-time shared prompt order listener (falls back cleanly to localStorage if rules deny)
+      const unsubOrder = onSnapshot(
+        doc(db, "vaultSettings", "promptOrder"),
+        (docSnap) => {
+          window.cinemotionSyncStatus.orderActive = true;
+          if (!docSnap.exists()) return;
+          const remoteOrders = docSnap.data()?.orders;
+          if (remoteOrders && typeof remoteOrders === "object") {
+            if (typeof window.__cinemotionWriteLocalPromptOrders === "function") {
+              window.__cinemotionWriteLocalPromptOrders(remoteOrders);
+            }
+            if (!window.__cinemotionPromptDragging) filterCards();
+          }
+        },
+        (err) => {
+          window.cinemotionSyncStatus.orderActive = false;
+          if (err?.code === "permission-denied") {
+            cloudSyncState.orderSyncWritable = false;
+          }
+          console.warn("Could not subscribe to shared prompt order (local order remains active):", err?.code || err);
+        }
+      );
+
+      cloudSyncState.unsubscribers.push(unsubMovements, unsubEdits, unsubDeletions, unsubCategories, unsubOrder);
+    }
+
     async function loadFirebaseMovements() {
       try {
-        const q = query(collection(db, "movements"), orderBy("createdAt", "desc"));
+        // Read full collection without orderBy so docs missing createdAt are never excluded.
+        const snapshot = await getDocs(collection(db, "movements"));
+        cloudSyncState.movementsDocs = snapshot.docs.map(docSnap => ({ id: docSnap.id, data: docSnap.data() }));
 
-        // Load the main movement records first. Optional collections must never
-        // prevent the user's saved movements from appearing.
-        const snapshot = await getDocs(q);
-
-        let editsSnapshot = null;
         try {
-          editsSnapshot = await getDocs(collection(db, "promptEdits"));
+          const editsSnapshot = await getDocs(collection(db, "promptEdits"));
+          const nextMap = new Map();
+          editsSnapshot.forEach(docSnap => {
+            const edit = docSnap.data();
+            nextMap.set(String(edit?.itemId || docSnap.id), edit);
+          });
+          cloudSyncState.editsMap = nextMap;
         } catch (editError) {
           console.warn("Could not load prompt edits; showing original saved prompts:", editError);
         }
 
-        let deletionsSnapshot = null;
         try {
-          deletionsSnapshot = await getDocs(collection(db, "promptDeletions"));
+          const deletionsSnapshot = await getDocs(collection(db, "promptDeletions"));
+          cloudSyncState.deletedIds = new Set(deletionsSnapshot.docs.map(docSnap => String(docSnap.id)));
         } catch (deletionError) {
-          // A missing read permission here must not block the movements collection.
           console.warn("Could not load prompt deletion records; showing saved movements:", deletionError);
         }
 
-        const deletedPromptIds = new Set(
-          (deletionsSnapshot?.docs || []).map(docSnap => String(docSnap.id))
-        );
-
-        window.allVaultItems = (window.allVaultItems || []).filter(
-          item => !deletedPromptIds.has(String(item.id))
-        );
-
-        const customMovements = [];
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          if (data.name && !deletedPromptIds.has(String(docSnap.id))) {
-            customMovements.push({ id: docSnap.id, ...data });
-          } else if (data.linkedCardId && data.mediaURL) {
-            const target = window.allVaultItems?.find(m => m.id === data.linkedCardId);
-            if (target) {
-              target.mediaURL = data.mediaURL;
-              target.mediaType = data.mediaType;
-              if (typeof applyMediaUrlToCard === "function") {
-                applyMediaUrlToCard(target.id, data.mediaURL, data.mediaType);
-              }
-            }
-          }
-        });
-
-        if (customMovements.length) {
-          const existingIds = new Set(window.allVaultItems.map((item) => item.id));
-          const newMovements = customMovements.filter((item) => !existingIds.has(item.id));
-          if (newMovements.length) {
-            window.allVaultItems = [...newMovements, ...window.allVaultItems];
-          }
-        }
-
-        if (editsSnapshot) {
-          editsSnapshot.forEach((editDoc) => {
-            const edit = editDoc.data();
-            const item = window.allVaultItems.find(m => m.id === (edit.itemId || editDoc.id));
-            if (item) {
-              if (typeof edit.name === "string") item.name = edit.name;
-              if (typeof edit.prompt === "string") item.prompt = edit.prompt;
-            }
-          });
-        }
-
-        renderCards(window.allVaultItems);
+        reconcileVaultFromCloud();
       } catch (err) {
         console.error("Firestore load error:", err);
       }
